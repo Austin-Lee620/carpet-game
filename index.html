@@ -370,6 +370,29 @@
       font-weight: 900;
       color: #0f4ea0;
     }
+    /* 設置面板 */
+    #settingsOverlay { z-index: 95; }
+    .settings-open-btn {
+      width: 100%; padding: 9px 10px; border-radius: 10px; cursor: pointer;
+      border: 2.5px solid #171a1f; background: linear-gradient(180deg,#ffe566,#ffbe1a);
+      color: #171a1f; font-size: 14px; font-weight: 900; box-shadow: 0 3px 0 #171a1f;
+      touch-action: manipulation;
+    }
+    .settings-open-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #171a1f; }
+    .set-row {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+      background: rgba(255,255,255,0.85); border: 2px solid rgba(23,26,31,0.25);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .set-label { flex: none; min-width: 92px; font-size: 15px; font-weight: 900; color: #2b333d; white-space: nowrap; }
+    .set-slider { flex: 1; min-width: 0; height: 36px; margin: 0; accent-color: #1b7ae6; touch-action: manipulation; cursor: pointer; }
+    .set-val { flex: none; min-width: 46px; text-align: right; font-size: 15px; font-weight: 900; color: #0f4ea0; }
+    .set-switch { position: relative; flex: none; width: 62px; height: 34px; cursor: pointer; }
+    .set-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .set-switch .track { position: absolute; inset: 0; border-radius: 999px; background: #c8d2dc; border: 2.5px solid #171a1f; transition: background .15s; pointer-events: none; }
+    .set-switch .track::after { content: ''; position: absolute; top: 2px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #171a1f; transition: left .15s; }
+    .set-switch input:checked + .track { background: #35c759; }
+    .set-switch input:checked + .track::after { left: 29px; }
 
     .soak-bar {
       flex: 1;
@@ -1137,6 +1160,7 @@
         <button class="icon-btn lang-btn" id="langBtn" aria-label="Language">🌐 <span id="langCode">繁</span></button>
         <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
         <button class="icon-btn" id="vibeBtn" aria-label="Vibrate">📳</button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
       </div>
     </header>
 
@@ -1182,12 +1206,8 @@
           <span id="spotCountText"></span>
         </div>
 
-        <!-- 抖動強度滑桿 -->
-        <div class="shake-row">
-          <span class="shake-label" id="shakeLabel">📳</span>
-          <input type="range" class="shake-slider" id="shakeSlider" min="0" max="100" step="5" value="45" aria-label="Shake intensity">
-          <span class="shake-val" id="shakeVal">45%</span>
-        </div>
+        <!-- 設置入口（音量/抖動/殘留提示） -->
+        <button class="settings-open-btn" id="settingsOpenBtn">⚙️</button>
 
         <!-- 靜置浸泡互動條 -->
         <div class="soak-panel" id="soakPanel">
@@ -1233,6 +1253,30 @@
         <div class="lang-row" id="hubLangRow"></div>
         <div class="mode-grid" id="modeGrid"></div>
         <button class="big-btn ghost" id="resumeBtn" style="display:none;"></button>
+        <button class="big-btn ghost" id="hubSettingsBtn">⚙️</button>
+      </div>
+    </div>
+
+    <!-- 設置面板：音量 / 抖動強度 / 殘留提示 -->
+    <div class="overlay" id="settingsOverlay">
+      <div class="card">
+        <h2 style="margin:4px 0 14px;font-size:22px;font-weight:900;" id="settingsTitle">⚙️</h2>
+        <div class="set-row">
+          <span class="set-label" id="volumeLabel">🔊</span>
+          <input type="range" class="set-slider" id="volumeSlider" min="0" max="100" step="5" value="80" aria-label="Volume">
+          <span class="set-val" id="volumeVal">80%</span>
+        </div>
+        <div class="set-row">
+          <span class="set-label" id="shakeLabel">📳</span>
+          <input type="range" class="set-slider" id="shakeSlider" min="0" max="100" step="5" value="45" aria-label="Shake intensity">
+          <span class="set-val" id="shakeVal">45%</span>
+        </div>
+        <div class="set-row">
+          <span class="set-label" id="hintToggleLabel" style="flex:1;">💡</span>
+          <span class="set-val" id="hintToggleVal"></span>
+          <label class="set-switch"><input type="checkbox" id="hintToggle" checked aria-label="Residue hint"><span class="track"></span></label>
+        </div>
+        <button class="big-btn ghost" id="settingsCloseBtn"></button>
       </div>
     </div>
 
@@ -1397,7 +1441,7 @@
           sumBase: '基礎工資', sumEgg: '彩蛋獎勵', sumCombo: '連擊與效率', sumTotal: '總收益',
           adDouble: '🎬 看廣告鑒定加碼 (x2~x3)', adClaimed: '✓ 已領取 +{n}',
           adCrit: '💎 鑒定暴擊 x{m}！額外 +{n}',
-          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度',
+          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', onLabel: '開', offLabel: '關',
           timedTitle: '60 秒時間到！', timedSub: '完成度 {pct}% · 評分 {rank}',
           timedRevive: '🎬 看廣告 +15s 衝刺', timedRetry: '重挑戰 60s',
           langTitle: '🌐 切換語言', langSub: '所有文字即時更新並本地記憶', close: '關閉',
@@ -1498,7 +1542,7 @@
           sumBase: '基础工资', sumEgg: '彩蛋奖励', sumCombo: '连击与效率', sumTotal: '总收益',
           adDouble: '🎬 看广告鉴定加码 (x2~x3)', adClaimed: '✓ 已领取 +{n}',
           adCrit: '💎 鉴定暴击 x{m}！额外 +{n}',
-          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度',
+          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', onLabel: '开', offLabel: '关',
           timedTitle: '60 秒时间到！', timedSub: '完成度 {pct}% · 评分 {rank}',
           timedRevive: '🎬 看广告 +15s 冲刺', timedRetry: '重挑战 60s',
           langTitle: '🌐 切换语言', langSub: '所有文字实时更新并本地记忆', close: '关闭',
@@ -1599,7 +1643,7 @@
           sumBase: 'Base Pay', sumEgg: 'Easter Egg', sumCombo: 'Combo & Skill', sumTotal: 'Total Earned',
           adDouble: '🎬 Ad Appraisal (x2–x3)', adClaimed: '✓ Claimed +{n}',
           adCrit: '💎 Crit x{m}! Bonus +{n}',
-          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake',
+          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', onLabel: 'On', offLabel: 'Off',
           timedTitle: "Time's Up!", timedSub: '{pct}% Clean · Rank {rank}',
           timedRevive: '🎬 Ad +15s Push', timedRetry: 'Retry 60s',
           langTitle: '🌐 Language', langSub: 'Instant switch & saved locally', close: 'Close',
@@ -1700,7 +1744,7 @@
           sumBase: '基本報酬', sumEgg: 'お宝ボーナス', sumCombo: 'コンボ効率', sumTotal: '合計報酬',
           adDouble: '🎬 広告で鑑定倍増 (2〜3倍)', adClaimed: '✓ 受取済 +{n}',
           adCrit: '💎 鑑定大当たり x{m}！+{n}',
-          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ',
+          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', onLabel: 'オン', offLabel: 'オフ',
           timedTitle: '60秒終了！', timedSub: '{pct}% · 評価 {rank}',
           timedRevive: '🎬 広告 +15秒延長', timedRetry: 'もう一度60s',
           langTitle: '🌐 言語切替', langSub: '即時反映＆自動保存', close: '閉じる',
@@ -1801,7 +1845,7 @@
           sumBase: '기본 보상', sumEgg: '보물 보너스', sumCombo: '콤보 효율', sumTotal: '총 수익',
           adDouble: '🎬 광고 감정 배수 (2~3배)', adClaimed: '✓ 수령 +{n}',
           adCrit: '💎 대박 x{m}! 추가 +{n}',
-          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림',
+          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', onLabel: '켬', offLabel: '끔',
           timedTitle: '60초 종료!', timedSub: '{pct}% · 등급 {rank}',
           timedRevive: '🎬 광고 +15초 연장', timedRetry: '60초 재도전',
           langTitle: '🌐 언어 설정', langSub: '즉시 반영 & 자동 저장', close: '닫기',
@@ -1947,6 +1991,8 @@
           soundOn: true,
           vibeOn: true,
           shakeLevel: 45,
+          volumeLevel: 80,
+          hintOn: true,
           unlockedSkins: ['white'],
           activeSkin: 'white'
         };
@@ -1974,6 +2020,8 @@
             soundOn: typeof d.soundOn === 'boolean' ? d.soundOn : true,
             vibeOn: typeof d.vibeOn === 'boolean' ? d.vibeOn : true,
             shakeLevel: Number.isFinite(d.shakeLevel) ? Math.min(100, Math.max(0, Math.round(d.shakeLevel))) : 45,
+            volumeLevel: Number.isFinite(d.volumeLevel) ? Math.min(100, Math.max(0, Math.round(d.volumeLevel))) : 80,
+            hintOn: typeof d.hintOn === 'boolean' ? d.hintOn : true,
             unlockedSkins: skins,
             activeSkin: skins.includes(d.activeSkin) ? d.activeSkin : 'white'
           };
@@ -2036,7 +2084,7 @@
             audioCtx = new AC();
             // 主音量 + 壓縮器：整體拉高手機外放音量同時防爆音
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 1.6;
+            masterGain.gain.value = 1.6 * (save.volumeLevel / 100);
             const comp = audioCtx.createDynamicsCompressor();
             comp.threshold.value = -18;
             comp.knee.value = 24;
@@ -2229,6 +2277,12 @@
         }
       }
 
+      function applyVolume() {
+        if (masterGain && audioCtx) {
+          const target = save.soundOn ? 1.6 * (save.volumeLevel / 100) : 0;
+          masterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.02);
+        }
+      }
       function playClick() { ensureAudio(); playTone(560, 0.05, 'sine', 0.14); }
       function playStepSfx() {
         ensureAudio();
@@ -2270,6 +2324,18 @@
         shakeLabel: $('shakeLabel'),
         shakeSlider: $('shakeSlider'),
         shakeVal: $('shakeVal'),
+        settingsBtn: $('settingsBtn'),
+        settingsOpenBtn: $('settingsOpenBtn'),
+        hubSettingsBtn: $('hubSettingsBtn'),
+        settingsOverlay: $('settingsOverlay'),
+        settingsTitle: $('settingsTitle'),
+        settingsCloseBtn: $('settingsCloseBtn'),
+        volumeLabel: $('volumeLabel'),
+        volumeSlider: $('volumeSlider'),
+        volumeVal: $('volumeVal'),
+        hintToggleLabel: $('hintToggleLabel'),
+        hintToggle: $('hintToggle'),
+        hintToggleVal: $('hintToggleVal'),
         homeBtn: $('homeBtn'),
         stageArea: $('stageArea'),
         canvasWrap: $('canvasWrap'),
@@ -3644,7 +3710,7 @@
         ctx.drawImage(bufRFoam2.canvas, 0, 0);
 
         // 殘留高亮：當前步驟完成度過 65% 後，未洗到的格子黃色閃爍提示
-        if (state.mode !== 'sandbox') {
+        if (save.hintOn && state.mode !== 'sandbox') {
           const stNow = currentStepObj();
           const layerKey = stNow && stNow.layer;
           const arrNow = layerKey && state.layerGrid[layerKey];
@@ -4694,12 +4760,22 @@
         document.documentElement.lang = save.lang;
         const langObj = LANG_OPTIONS.find((x) => x.code === save.lang) || LANG_OPTIONS[0];
         dom.langCode.textContent = langObj.short;
-        dom.soundBtn.classList.toggle('muted', !save.soundOn);
-        dom.soundBtn.textContent = save.soundOn ? '🔊' : '🔇';
-        dom.vibeBtn.classList.toggle('muted', !save.vibeOn);
+        dom.soundBtn.classList.toggle('muted', !save.soundOn || save.volumeLevel === 0);
+        dom.soundBtn.textContent = (!save.soundOn || save.volumeLevel === 0) ? '🔇' : '🔊';
+        dom.vibeBtn.classList.toggle('muted', !save.vibeOn || save.shakeLevel === 0);
+        dom.settingsTitle.textContent = t('settingsTitle');
+        dom.settingsOpenBtn.textContent = t('settingsBtn');
+        dom.hubSettingsBtn.textContent = t('settingsBtn');
+        dom.settingsCloseBtn.textContent = t('close');
+        dom.volumeLabel.textContent = t('volumeLabel');
+        if (document.activeElement !== dom.volumeSlider) dom.volumeSlider.value = save.volumeLevel;
+        dom.volumeVal.textContent = `${save.volumeLevel}%`;
         dom.shakeLabel.textContent = t('shakeLabel');
         if (document.activeElement !== dom.shakeSlider) dom.shakeSlider.value = save.shakeLevel;
         dom.shakeVal.textContent = `${save.shakeLevel}%`;
+        dom.hintToggleLabel.textContent = t('hintToggleLabel');
+        dom.hintToggle.checked = save.hintOn;
+        dom.hintToggleVal.textContent = save.hintOn ? t('onLabel') : t('offLabel');
         dom.nextStepBtn.textContent = t('nextStepBtn');
         dom.nextStepBtn.classList.toggle('show', !!state.stepReady && state.mode !== 'sandbox');
         dom.coinCount.textContent = save.coins;
@@ -4881,7 +4957,7 @@
       dom.langCloseBtn.onclick = () => dom.langOverlay.classList.remove('show');
       dom.soundBtn.onclick = () => {
         save.soundOn = !save.soundOn; persistSave();
-        if (save.soundOn) ensureAudio(); else updateToolAudio(false, state.tool, 0, 0);
+        if (save.soundOn) { ensureAudio(); applyVolume(); } else { applyVolume(); updateToolAudio(false, state.tool, 0, 0); }
         updateHUD();
       };
       dom.vibeBtn.onclick = () => {
@@ -4901,6 +4977,30 @@
       // 滑桿拖動不觸發地毯操作/頁面滾動
       ['pointerdown', 'pointermove', 'touchstart', 'touchmove'].forEach((ev) => {
         dom.shakeSlider.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+        dom.volumeSlider.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+      });
+      // 設置面板開關（頂部⚙️ / 遊戲內大按鈕 / 主頁按鈕）
+      const openSettings = () => { playClick(); updateHUD(); dom.settingsOverlay.classList.add('show'); };
+      dom.settingsBtn.onclick = openSettings;
+      dom.settingsOpenBtn.onclick = openSettings;
+      dom.hubSettingsBtn.onclick = openSettings;
+      dom.settingsCloseBtn.onclick = () => { playClick(); dom.settingsOverlay.classList.remove('show'); };
+      dom.settingsOverlay.addEventListener('click', (e) => {
+        if (e.target === dom.settingsOverlay) dom.settingsOverlay.classList.remove('show');
+      });
+      // 音量滑桿：拖動即時生效，鬆手播一聲讓用戶聽到大小
+      dom.volumeSlider.addEventListener('input', () => {
+        save.volumeLevel = Math.min(100, Math.max(0, Math.round(Number(dom.volumeSlider.value) || 0)));
+        if (save.volumeLevel > 0) save.soundOn = true;
+        dom.volumeVal.textContent = `${save.volumeLevel}%`;
+        ensureAudio(); applyVolume(); persistSave();
+        dom.soundBtn.textContent = (!save.soundOn || save.volumeLevel === 0) ? '🔇' : '🔊';
+        dom.soundBtn.classList.toggle('muted', !save.soundOn || save.volumeLevel === 0);
+      });
+      dom.volumeSlider.addEventListener('change', () => { persistSave(); if (save.volumeLevel > 0) playClick(); updateHUD(); });
+      // 殘留提示（黃格子）開關
+      dom.hintToggle.addEventListener('change', () => {
+        save.hintOn = dom.hintToggle.checked; persistSave(); playClick(); updateHUD();
       });
       dom.turboBtn.onclick = () => {
         if (state.turboTimer > 0) return;
