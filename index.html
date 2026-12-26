@@ -1,0 +1,3910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>洗地毯模擬器 2.5D · Carpet Wash Studio</title>
+  <style>
+    :root {
+      --bg-outer: #12171d;
+      --panel: rgba(255, 252, 246, 0.94);
+      --panel-dark: rgba(24, 31, 40, 0.92);
+      --text: #221d18;
+      --muted: #6c6258;
+      --accent: #e06b34;
+      --teal: #1d9a8e;
+      --blue: #2396d8;
+      --purple: #7856d6;
+      --gold: #f5b324;
+      --gold-dark: #b36b00;
+      --border: rgba(40, 32, 24, 0.11);
+      --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background:
+        radial-gradient(circle at 20% 10%, #2a3441 0%, transparent 45%),
+        radial-gradient(circle at 80% 90%, #1c2832 0%, transparent 50%),
+        var(--bg-outer);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 452px;
+      background: linear-gradient(180deg, #dde4ea 0%, #c8d2da 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        height: min(94dvh, 900px);
+        border-radius: 30px;
+        box-shadow:
+          0 30px 75px rgba(0, 0, 0, 0.62),
+          0 0 0 8px #0d1116,
+          0 0 0 10px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* 頂部列 */
+    .top-bar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px 5px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(30, 40, 50, 0.08);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .icon-btn {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      padding: 0;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.91); }
+    .icon-btn.muted { opacity: 0.42; filter: grayscale(1); }
+
+    .lang-btn {
+      width: auto;
+      padding: 0 8px;
+      font-size: 11px;
+      gap: 3px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .level-pill {
+      max-width: 148px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .coin-pill {
+      flex: none;
+      color: #8b5100;
+      background: linear-gradient(180deg, #fffbe8 0%, #ffe9ad 100%);
+      border-color: rgba(212, 145, 16, 0.38);
+    }
+
+    .top-actions {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 狀態與模式條 */
+    .status-strip {
+      flex: none;
+      padding: 6px 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .steps-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-chip {
+      flex: 1;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 3px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s ease;
+    }
+
+    .step-chip.active {
+      background: #1f2933;
+      color: #fff;
+      border-color: #1f2933;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(31, 41, 51, 0.25);
+    }
+
+    .step-chip.done {
+      background: #d7f3e9;
+      color: #14634d;
+      border-color: rgba(20, 99, 77, 0.25);
+    }
+
+    .rush-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .rush-chip {
+      background: #1e2833;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .rush-chip.danger {
+      background: #c92a2a;
+      animation: timerPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    .combo-chip {
+      background: linear-gradient(90deg, #ff7a18 0%, #f5b324 100%);
+      color: #3d1e00;
+    }
+
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .sandbox-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: none;
+    }
+    .sandbox-bar::-webkit-scrollbar { display: none; }
+
+    .mini-chip {
+      flex: none;
+      border: 1px solid rgba(30, 40, 50, 0.16);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .mini-chip:active { transform: scale(0.94); }
+    .mini-chip.active {
+      background: #203140;
+      color: #fff;
+      border-color: #203140;
+    }
+
+    .mini-chip.mess {
+      background: linear-gradient(180deg, #ffead5 0%, #ffd4a8 100%);
+      border-color: rgba(224, 107, 52, 0.4);
+      color: #8f3a00;
+    }
+
+    .progress-turbo-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .progress-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #46515c;
+      margin-bottom: 3px;
+      gap: 6px;
+    }
+
+    .progress-meta span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .progress-meta strong {
+      color: #161c22;
+      flex: none;
+    }
+
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(26, 36, 46, 0.15);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e07b39 0%, #f5b324 100%);
+      transition: width 0.1s linear, background 0.25s ease;
+    }
+
+    .progress-fill.tool-foam { background: linear-gradient(90deg, #35a8eb 0%, #8de5ff 100%); }
+    .progress-fill.tool-wash { background: linear-gradient(90deg, #1aa39b 0%, #4ce0cf 100%); }
+    .progress-fill.tool-extract { background: linear-gradient(90deg, #7455d9 0%, #b594ff 100%); }
+
+    .turbo-btn {
+      flex: none;
+      border: none;
+      border-radius: 11px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #4a2800;
+      background: linear-gradient(180deg, #ffe26b 0%, #f5a623 100%);
+      box-shadow: 0 3px 0 #b56d00, 0 4px 10px rgba(245, 166, 35, 0.35);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+
+    .turbo-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b56d00;
+    }
+
+    .turbo-btn.active {
+      background: linear-gradient(180deg, #77f6ff 0%, #1ea7f0 100%);
+      color: #032c45;
+      box-shadow: 0 3px 0 #0e6da3, 0 0 14px rgba(30, 167, 240, 0.55);
+      animation: timerPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    /* 主遊戲畫布 */
+    .stage-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px 6px;
+      position: relative;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #9ca7b0;
+      box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.25),
+        0 10px 26px rgba(18, 28, 38, 0.26);
+      touch-action: none;
+      cursor: none;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .canvas-wrap.turbo-on {
+      border-color: #3fe0ff;
+      box-shadow:
+        0 0 0 3px rgba(63, 224, 255, 0.45),
+        0 10px 28px rgba(30, 167, 240, 0.4);
+    }
+
+    .canvas-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(20, 26, 33, 0.92);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 25;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hint-badge {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f252b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: bounceHint 1.4s ease-in-out infinite;
+      z-index: 15;
+    }
+
+    @keyframes bounceHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .claim-float-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #3d2100;
+      background: linear-gradient(180deg, #ffe26b 0%, #f5a623 100%);
+      box-shadow: 0 4px 0 #b56d00, 0 8px 20px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      white-space: nowrap;
+      display: none;
+      animation: timerPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .claim-float-btn.show { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* 底部操作區 */
+    .bottom-dock {
+      flex: none;
+      padding: 6px 10px 9px;
+      background: rgba(255, 253, 248, 0.9);
+      border-top: 1px solid rgba(30, 40, 50, 0.1);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tools-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tool-btn {
+      position: relative;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 13px;
+      padding: 6px 3px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      min-width: 0;
+    }
+
+    .tool-btn svg { width: 22px; height: 22px; }
+    .tool-btn .tool-name {
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .tool-btn.active[data-tool="scrape"] {
+      border-color: var(--accent);
+      background: #fff3ea;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(224, 107, 52, 0.25);
+    }
+
+    .tool-btn.active[data-tool="foam"] {
+      border-color: var(--blue);
+      background: #edf8ff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(35, 150, 216, 0.25);
+    }
+
+    .tool-btn.active[data-tool="wash"] {
+      border-color: var(--teal);
+      background: #e9faf7;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(29, 154, 142, 0.25);
+    }
+
+    .tool-btn.active[data-tool="extract"] {
+      border-color: var(--purple);
+      background: #f4efff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(120, 86, 214, 0.25);
+    }
+
+    .tool-btn.locked {
+      opacity: 0.48;
+      background: #e9ecef;
+      cursor: default;
+    }
+
+    .tool-btn.done::after {
+      content: "✓";
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #14785b;
+    }
+
+    .tool-btn.locked::after {
+      content: "🔒";
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 9px;
+    }
+
+    .upgrades-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .upgrade-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border: 1px solid rgba(199, 123, 6, 0.28);
+      background: linear-gradient(180deg, #fffdf9 0%, #f5ebd9 100%);
+      border-radius: 10px;
+      padding: 4px 5px;
+      cursor: pointer;
+      color: var(--text);
+      min-width: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .upgrade-btn:active { transform: scale(0.96); }
+    .upgrade-btn.poor { opacity: 0.62; }
+    .upgrade-btn.skin-btn {
+      border-color: rgba(120, 86, 214, 0.35);
+      background: linear-gradient(180deg, #ffffff 0%, #f0ebff 100%);
+    }
+
+    .up-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .up-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #8c5300;
+      white-space: nowrap;
+    }
+
+    .skin-btn .up-meta { color: #5b38b5; }
+
+    /* 彈窗系統 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 22, 29, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 382px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #fffcf7;
+      border-radius: 24px;
+      padding: 20px 16px 16px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      animation: popIn 0.22s cubic-bezier(0.22, 1.32, 0.4, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .hub-title {
+      text-align: left;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .hub-sub {
+      text-align: left;
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hub-lang-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 8px 0 12px;
+    }
+
+    .lang-pill {
+      border: 1px solid var(--border);
+      background: #f2ece3;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-pill.active {
+      background: #1f2933;
+      color: #fff;
+      border-color: #1f2933;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+
+    .mode-card {
+      text-align: left;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 10px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .mode-card:active { transform: scale(0.96); }
+    .mode-card.m-classic { background: linear-gradient(155deg, #fffaf2 0%, #ffeed9 100%); border-color: rgba(224, 107, 52, 0.35); }
+    .mode-card.m-rush { background: linear-gradient(155deg, #fff4f4 0%, #ffe0db 100%); border-color: rgba(217, 72, 65, 0.35); }
+    .mode-card.m-treasure { background: linear-gradient(155deg, #f3fbff 0%, #ddf1ff 100%); border-color: rgba(35, 150, 216, 0.35); }
+    .mode-card.m-sandbox { background: linear-gradient(155deg, #f4f2ff 0%, #e7e0ff 100%); border-color: rgba(120, 86, 214, 0.35); }
+
+    .mode-icon { font-size: 24px; line-height: 1; }
+    .mode-name { font-size: 13.5px; font-weight: 900; color: #1b2128; }
+    .mode-desc { font-size: 10.5px; color: #5b6269; font-weight: 700; line-height: 1.3; }
+    .mode-tag {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(25, 30, 36, 0.09);
+      color: #252b31;
+    }
+
+    .modal-emoji { font-size: 38px; line-height: 1; margin-bottom: 6px; }
+    .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 4px; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; font-weight: 700; }
+
+    .reward-summary {
+      background: #faf2e1;
+      border: 1px solid rgba(212, 145, 16, 0.3);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reward-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5b4c39;
+    }
+
+    .reward-total {
+      border-top: 1px dashed rgba(140, 100, 40, 0.25);
+      padding-top: 6px;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #a85e00;
+    }
+
+    .modal-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .modal-btn:active { transform: scale(0.97); }
+    .modal-btn + .modal-btn { margin-top: 8px; }
+
+    .modal-btn.ad-btn {
+      background: linear-gradient(180deg, #ffe26b 0%, #f5a623 100%);
+      color: #4f2c00;
+      box-shadow: 0 4px 0 #b86f00;
+    }
+
+    .modal-btn.ad-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .modal-btn.next-btn {
+      background: linear-gradient(180deg, #27aa9d 0%, #1a7c73 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #11544e;
+    }
+
+    .modal-btn.ghost-btn {
+      background: #eee7dc;
+      color: #3d352d;
+      box-shadow: 0 3px 0 #d4c9b8;
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .skin-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .skin-card.selected {
+      border-color: var(--purple);
+      background: #f5f0ff;
+    }
+
+    .swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16), inset 0 -6px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .lang-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lang-choice {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lang-choice.active {
+      border-color: var(--teal);
+      background: #e9faf7;
+      color: #0e5952;
+    }
+
+    .ad-card {
+      background: #182029;
+      color: #f4f7fb;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .ad-card .modal-sub { color: #9eaab8; }
+    .ad-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .ad-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ffe26b 0%, #3fe0ff 100%);
+    }
+
+    .ad-note {
+      font-size: 10.5px;
+      color: #7c8b9c;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部欄 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="icon-btn" id="homeBtn" aria-label="Modes">🏠</button>
+        <div class="pill level-pill" id="levelLabel">第 1 關</div>
+      </div>
+      <div class="pill coin-pill">💰 <span id="coinCount">0</span></div>
+      <div class="top-actions">
+        <button class="icon-btn lang-btn" id="langBtn" aria-label="Language">🌐 <span id="langCode">繁</span></button>
+        <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
+        <button class="icon-btn" id="vibeBtn" aria-label="Vibrate">📳</button>
+      </div>
+    </header>
+
+    <!-- 狀態與模式條 -->
+    <section class="status-strip">
+      <div class="steps-row" id="stepsRow"></div>
+      <div class="sandbox-bar" id="sandboxBar" style="display:none;"></div>
+      <div class="progress-turbo-row" id="progressTurboRow">
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span id="stepTitle">...</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <button class="turbo-btn" id="turboBtn">🎬 30s</button>
+      </div>
+    </section>
+
+    <!-- 2.5D 畫布舞台 -->
+    <main class="stage-area">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="mainCanvas" width="540" height="720"></canvas>
+        <canvas id="fxCanvas" width="540" height="720"></canvas>
+        <div class="toast" id="toast"></div>
+        <div class="hint-badge" id="hintBadge"></div>
+        <button class="claim-float-btn" id="claimBtn"></button>
+      </div>
+    </main>
+
+    <!-- 底部工具與升級列 -->
+    <footer class="bottom-dock">
+      <div class="tools-row">
+        <button class="tool-btn active" id="toolBtn-scrape" data-tool="scrape">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5h16l-1.5 6h-13L4 5z" fill="#d9e2ec" stroke="#3b5369"/>
+            <path d="M12 11v4"/>
+            <rect x="9" y="15" width="6" height="6" rx="1.5" fill="#e06b34" stroke="#8f3d17"/>
+          </svg>
+          <span class="tool-name" id="toolName-scrape">刮泥刀</span>
+        </button>
+        <button class="tool-btn locked" id="toolBtn-foam" data-tool="foam">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8" fill="#d5f2ff" stroke="#1e8ec9"/>
+            <circle cx="12" cy="12" r="4" fill="#fff" stroke="#1e8ec9"/>
+            <path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>
+          </svg>
+          <span class="tool-name" id="toolName-foam">泡沫刷</span>
+        </button>
+        <button class="tool-btn locked" id="toolBtn-wash" data-tool="wash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11h11l3-3v8l-3-3H3z" fill="#42cbba" stroke="#156b61"/>
+            <path d="M6 13l-1.5 6h3.5L9 13" fill="#2c3e50" stroke="#1a252f"/>
+            <path d="M18.5 9l3-1.2M18.5 12h3.5M18.5 15l3 1.2" stroke="#1e8ec9"/>
+          </svg>
+          <span class="tool-name" id="toolName-wash">高壓水槍</span>
+        </button>
+        <button class="tool-btn locked" id="toolBtn-extract" data-tool="extract">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10h16l-3 5H7l-3-5z" fill="#e6dcff" stroke="#6c49cc"/>
+            <path d="M9.5 15v5h5v-5" fill="#9a7bf2" stroke="#5333a8"/>
+            <path d="M7 10h10" stroke="#fff"/>
+          </svg>
+          <span class="tool-name" id="toolName-extract">吸水扒</span>
+        </button>
+      </div>
+      <div class="upgrades-row">
+        <button class="upgrade-btn" id="upSizeBtn">
+          <span class="up-title" id="upSizeTitle">工具範圍</span>
+          <span class="up-meta" id="upSizeMeta">Lv.1 · 🪙40</span>
+        </button>
+        <button class="upgrade-btn" id="upValueBtn">
+          <span class="up-title" id="upValueTitle">清洗收益</span>
+          <span class="up-meta" id="upValueMeta">Lv.1 · 🪙50</span>
+        </button>
+        <button class="upgrade-btn skin-btn" id="skinBtn">
+          <span class="up-title" id="skinTitle">泡沫皮膚</span>
+          <span class="up-meta" id="skinMeta">⚪ 經典白</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- 首頁 / 模式選擇彈窗 -->
+    <div class="overlay show" id="homeOverlay">
+      <div class="modal-card">
+        <div class="hub-header">
+          <div>
+            <h1 class="hub-title" id="hubTitle">🧼 洗地毯工作室 2.5D</h1>
+            <p class="hub-sub" id="hubSub">立體解壓 ASMR · 多模式挑戰</p>
+          </div>
+          <div class="pill coin-pill">💰 <span id="hubCoins">0</span></div>
+        </div>
+        <div class="hub-lang-row" id="hubLangRow"></div>
+        <div class="mode-grid">
+          <button class="mode-card m-classic" id="modeBtnClassic">
+            <div class="mode-icon">🛠️</div>
+            <div class="mode-name" id="mClassicName">經典接單</div>
+            <div class="mode-desc" id="mClassicDesc">4 步完整立體清洗＋專家鑒定</div>
+            <span class="mode-tag" id="mClassicTag">Lv.1</span>
+          </button>
+          <button class="mode-card m-rush" id="modeBtnRush">
+            <div class="mode-icon">⚡</div>
+            <div class="mode-name" id="mRushName">極速挑戰</div>
+            <div class="mode-desc" id="mRushDesc">45 秒連擊搶洗＋隱藏時間球</div>
+            <span class="mode-tag" id="mRushTag">Best: 0</span>
+          </button>
+          <button class="mode-card m-treasure" id="modeBtnTreasure">
+            <div class="mode-icon">🔍</div>
+            <div class="mode-name" id="mTreasureName">盲盒尋寶</div>
+            <div class="mode-desc" id="mTreasureDesc">厚泥挖掘 3 件古董彩蛋寶物</div>
+            <span class="mode-tag" id="mTreasureTag">x2 Bonus</span>
+          </button>
+          <button class="mode-card m-sandbox" id="modeBtnSandbox">
+            <div class="mode-icon">🧘</div>
+            <div class="mode-name" id="mSandboxName">無限解壓</div>
+            <div class="mode-desc" id="mSandboxDesc">自由選工具／奇葩污漬／錄屏</div>
+            <span class="mode-tag" id="mSandboxTag">ASMR</span>
+          </button>
+        </div>
+        <button class="modal-btn ghost-btn" id="resumeGameBtn" style="display:none; margin-top:4px;">▶ 返回當前清洗</button>
+      </div>
+    </div>
+
+    <!-- 過關 / 結算彈窗 -->
+    <div class="overlay" id="winOverlay">
+      <div class="modal-card">
+        <div class="modal-emoji" id="winEmoji">✨🧼✨</div>
+        <h2 class="modal-title" id="winTitle">煥然一新！</h2>
+        <p class="modal-sub" id="winSub"></p>
+        <div class="reward-summary" id="winSummary"></div>
+        <button class="modal-btn ad-btn" id="winAdBtn"></button>
+        <button class="modal-btn next-btn" id="winNextBtn"></button>
+        <button class="modal-btn ghost-btn" id="winHomeBtn"></button>
+      </div>
+    </div>
+
+    <!-- 極速模式時間到彈窗 -->
+    <div class="overlay" id="rushOverOverlay">
+      <div class="modal-card">
+        <div class="modal-emoji">⏱️</div>
+        <h2 class="modal-title" id="rushOverTitle">時間到！</h2>
+        <p class="modal-sub" id="rushOverSub"></p>
+        <div class="reward-summary" id="rushSummary"></div>
+        <button class="modal-btn ad-btn" id="rushReviveBtn"></button>
+        <button class="modal-btn next-btn" id="rushRetryBtn"></button>
+        <button class="modal-btn ghost-btn" id="rushHomeBtn"></button>
+      </div>
+    </div>
+
+    <!-- 泡沫皮膚彈窗 -->
+    <div class="overlay" id="skinOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title" id="skinModalTitle">🫧 選擇泡沫皮膚</h2>
+        <p class="modal-sub" id="skinModalSub">錄短視頻更吸睛！</p>
+        <div class="skin-grid" id="skinGrid"></div>
+        <button class="modal-btn ghost-btn" id="skinCloseBtn"></button>
+      </div>
+    </div>
+
+    <!-- 語言切換彈窗 -->
+    <div class="overlay" id="langOverlay">
+      <div class="modal-card">
+        <h2 class="modal-title" id="langModalTitle">🌐 語言 / Language</h2>
+        <p class="modal-sub" id="langModalSub"></p>
+        <div class="lang-list" id="langList"></div>
+        <button class="modal-btn ghost-btn" id="langCloseBtn"></button>
+      </div>
+    </div>
+
+    <!-- 模擬激勵視頻廣告彈窗 -->
+    <div class="overlay" id="adOverlay">
+      <div class="modal-card ad-card">
+        <div class="modal-emoji">📺</div>
+        <h2 class="modal-title" id="adModalTitle" style="font-size:18px;">模擬激勵視頻廣告</h2>
+        <p class="modal-sub" id="adPlacementLabel"></p>
+        <div class="ad-bar"><div class="ad-bar-fill" id="adBarFill"></div></div>
+        <div id="adCountdownText" style="font-size:14px;font-weight:800;color:#ffe26b;">2.0s</div>
+        <div class="ad-note" id="adNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. 完整 5 語言詞典（繁中 / 簡中 / 英 / 日 / 韓）
+      // ============================================================
+      const LANG_OPTIONS = [
+        { code: 'zh-Hant', short: '繁', label: '繁體中文' },
+        { code: 'zh-Hans', short: '简', label: '简体中文' },
+        { code: 'en',      short: 'EN', label: 'English' },
+        { code: 'ja',      short: '日', label: '日本語' },
+        { code: 'ko',      short: '한', label: '한국어' }
+      ];
+
+      const I18N = {
+        'zh-Hant': {
+          docTitle: '洗地毯模擬器 2.5D · 多模式解壓',
+          hubTitle: '🧼 洗地毯工作室 2.5D',
+          hubSub: '立體浮雕 ASMR · 4 大高可玩性模式',
+          resumeGame: '▶ 返回當前清洗',
+          mClassicName: '經典接單',
+          mClassicDesc: '4 步立體清洗＋專家鑒定暴擊',
+          mClassicTag: '第 {n} 關',
+          mRushName: '極速挑戰',
+          mRushDesc: '45 秒連擊搶洗＋隱藏時間球',
+          mRushTag: '最高：{n}',
+          mTreasureName: '盲盒尋寶',
+          mTreasureDesc: '超厚泥挖 3 件古董彩蛋',
+          mTreasureTag: '尋寶翻倍',
+          mSandboxName: '無限解壓',
+          mSandboxDesc: '4 工具全開＋奇葩污漬隨便潑',
+          mSandboxTag: '錄屏推薦',
+          levelLabel: '第 {n} 關 · {rug}',
+          rushLabel: '極速 · {rug}',
+          treasureLabel: '尋寶 · {rug}',
+          sandboxLabel: '沙盒 · {rug}',
+          toolScrape: '刮泥刀',
+          toolFoam: '泡沫刷',
+          toolWash: '高壓水槍',
+          toolExtract: '吸水扒',
+          chipScrape: '1.刮泥',
+          chipFoam: '2.打泡',
+          chipWash: '3.沖洗',
+          chipExtract: '4.吸乾',
+          rushChipFoam: '1.噴泡',
+          rushChipWash: '2.猛沖',
+          stepScrapeTitle: '步驟：刮起 3D 厚泥',
+          stepFoamTitle: '步驟：電動刷打綿密泡',
+          stepWashTitle: '步驟：高壓水槍沖洗',
+          stepExtractTitle: '步驟：吸水扒梳順烘乾',
+          rushFoamTitle: '極速：爆速鋪滿泡沫',
+          rushWashTitle: '極速：高壓猛沖過關',
+          treasureTitle: '已尋得寶物：{found} / 3',
+          sandboxTitle: '自由解壓模式 · 無限時',
+          hintScrape: '👆 按住滑動，看立體泥浪被刮開',
+          hintFoam: '🫧 滑動塗出蓬鬆 3D 泡沫堆',
+          hintWash: '💦 扇形高壓水柱切開泡沫',
+          hintExtract: '✨ 吸乾暗沉水膜，絨毛閃亮！',
+          hintTreasure: '🔍 挖開厚泥尋找 3 件發光古董',
+          hintRush: '⚡ 滑動即開始 45 秒計時！',
+          hintSandbox: '🎨 工具全解鎖，隨時點上方潑髒',
+          turboBtn: '🎬 30s渦輪',
+          turboActive: '⚡ 渦輪 {s}s',
+          upSize: '工具寬度',
+          upValue: '清洗收益',
+          upMax: '已滿',
+          skinTitle: '泡沫皮膚',
+          skinModalTitle: '🫧 泡沫皮膚工坊',
+          skinModalSub: '換色錄短視頻更有視覺反差',
+          skinFree: '已擁有',
+          skinEquip: '使用中',
+          skinTryAd: '🎬 試用 60s',
+          skinBuy: '🪙 {n}',
+          skin_white: '經典白',
+          skin_pink: '草莓粉',
+          skin_mint: '薄荷綠',
+          skin_rainbow: '彩虹炫',
+          dirt_mud: '厚泥',
+          dirt_moss: '青苔',
+          dirt_paint: '顏料',
+          dirt_choco: '巧克力',
+          messUp: '潑髒重洗',
+          claimBtn: '🎁 領取寶物 ({found}/3)',
+          toastNeedStep: '請先完成「{step}」步驟',
+          toastStepToFoam: '厚泥刮淨！換電動泡沫刷 🫧',
+          toastStepToWash: '滿屏泡沫！開啟高壓水槍 💦',
+          toastStepToExtract: '污漬清光！快用吸水扒吸乾 ✨',
+          toastTreasure: '{icon} 發現{name} +{bonus}！',
+          toastAllTreasures: '🎉 3 件寶物集齊！可領獎或洗淨拿翻倍',
+          toastTimeOrb: '⏱️ 找到時間球 +{s}s！',
+          toastRushCleared: '🔥 通關！+{s}s 連洗下一張',
+          toastTurboOn: '⚡ 渦輪模式啟動！30 秒超廣角爽洗',
+          toastTurboEnd: '渦輪結束，點擊可再次開啟',
+          toastNoCoins: '還差 {n} 金幣，再洗一張吧',
+          toastUpSize: '工具寬度升至 Lv.{n}！',
+          toastUpValue: '清洗收益提升至 x{m}！',
+          toastSkinOn: '已切換為「{name}」泡沫',
+          toastSkinTrial: '彩虹泡 60 秒免費試用中！',
+          toastMess: '已重新潑上「{dirt}」！',
+          toastMax: '已達最高等級！',
+          toastLangSaved: '已切換為繁體中文',
+          winTitle: '煥然一新！',
+          winSubClassic: '{order} · 評級 {grade}',
+          winSubTreasure: '挖出 {found}/3 件古董 · {rug}',
+          lineBase: '基礎訂單報酬',
+          lineTreasure: '隱藏彩蛋／寶物',
+          linePerfect: '完美洗淨額外獎',
+          lineTotal: '本單總收益',
+          adDoubleBtn: '🎬 看廣告鑒定翻倍 (保底 x2 · 最高 x3)',
+          adDoubleDone: '✓ 鑒定加碼 +{n} 已入帳',
+          adAppraiseHit: '💎 專家暴擊 x{m}！額外 +{n}',
+          nextOrderBtn: '下一位客戶 →',
+          homeBtnText: '返回模式選擇',
+          rushOverTitle: '時間到！',
+          rushOverSub: '本局完成 {rugs} 張地毯 · 最高紀錄 {best}',
+          rushScoreLine: '本局得分',
+          rushCoinsLine: '獲得金幣',
+          rushReviveBtn: '🎬 看廣告 +15 秒繼續搶洗',
+          rushRetryBtn: '再挑戰一局',
+          langModalTitle: '🌐 切換語言',
+          langModalSub: '所有文字即時切換並自動記住',
+          closeBtn: '關閉',
+          adTitle: '模擬激勵視頻廣告',
+          adCountdown: '{s}s 後發放獎勵',
+          adNote: '正式上線時只需替換 showRewardedAd() 內的 wx / tt 廣告 SDK',
+          adPlaceTurbo: '免費試用 30 秒超大號渦輪工具',
+          adPlaceDouble: '專家鑒定：保底雙倍，30% 機率三倍暴擊',
+          adPlaceRevive: '極速挑戰續命 +15 秒',
+          adPlaceSkin: '免費試用 60 秒彩虹炫彩泡沫',
+          rug_persian: '波斯毯',
+          rug_cobalt: '青花毯',
+          rug_emerald: '翡翠毯',
+          rug_sunset: '貓爪毯',
+          rug_checker: '潮玩毯',
+          rug_dragon: '金龍毯',
+          order_persian: '王阿姨的祖傳波斯毯',
+          order_cobalt: '咖啡店打翻的青花毯',
+          order_emerald: '花園長滿青苔的翡翠毯',
+          order_sunset: '貓主子踩髒的暖陽毯',
+          order_checker: '畫室潑滿顏料的棋盤毯',
+          order_dragon: '收藏家的皇室金龍毯',
+          tr_ring: '金戒指',
+          tr_coin: '古董金幣',
+          tr_pearl: '大珍珠',
+          tr_crown: '小金冠',
+          tr_gem: '藍寶石',
+          tr_trophy: '黃金徽章'
+        },
+        'zh-Hans': {
+          docTitle: '洗地毯模拟器 2.5D · 多模式解压',
+          hubTitle: '🧼 洗地毯工作室 2.5D',
+          hubSub: '立体浮雕 ASMR · 4 大高可玩性模式',
+          resumeGame: '▶ 返回当前清洗',
+          mClassicName: '经典接单',
+          mClassicDesc: '4 步立体清洗＋专家鉴定暴击',
+          mClassicTag: '第 {n} 关',
+          mRushName: '极速挑战',
+          mRushDesc: '45 秒连击抢洗＋隐藏时间球',
+          mRushTag: '最高：{n}',
+          mTreasureName: '盲盒寻宝',
+          mTreasureDesc: '超厚泥挖 3 件古董彩蛋',
+          mTreasureTag: '寻宝翻倍',
+          mSandboxName: '无限解压',
+          mSandboxDesc: '4 工具全开＋奇葩污渍随便泼',
+          mSandboxTag: '录屏推荐',
+          levelLabel: '第 {n} 关 · {rug}',
+          rushLabel: '极速 · {rug}',
+          treasureLabel: '寻宝 · {rug}',
+          sandboxLabel: '沙盒 · {rug}',
+          toolScrape: '刮泥刀',
+          toolFoam: '泡沫刷',
+          toolWash: '高压水枪',
+          toolExtract: '吸水扒',
+          chipScrape: '1.刮泥',
+          chipFoam: '2.打泡',
+          chipWash: '3.冲洗',
+          chipExtract: '4.吸干',
+          rushChipFoam: '1.喷泡',
+          rushChipWash: '2.猛冲',
+          stepScrapeTitle: '步骤：刮起 3D 厚泥',
+          stepFoamTitle: '步骤：电动刷打绵密泡',
+          stepWashTitle: '步骤：高压水枪冲洗',
+          stepExtractTitle: '步骤：吸水扒梳顺烘干',
+          rushFoamTitle: '极速：爆速铺满泡沫',
+          rushWashTitle: '极速：高压猛冲过关',
+          treasureTitle: '已寻得宝物：{found} / 3',
+          sandboxTitle: '自由解压模式 · 无限时',
+          hintScrape: '👆 按住滑动，看立体泥浪被刮开',
+          hintFoam: '🫧 滑动涂出蓬松 3D 泡沫堆',
+          hintWash: '💦 扇形高压水柱切开泡沫',
+          hintExtract: '✨ 吸干暗沉水膜，绒毛闪亮！',
+          hintTreasure: '🔍 挖开厚泥寻找 3 件发光古董',
+          hintRush: '⚡ 滑动即开始 45 秒计时！',
+          hintSandbox: '🎨 工具全解锁，随时点上方泼脏',
+          turboBtn: '🎬 30s涡轮',
+          turboActive: '⚡ 涡轮 {s}s',
+          upSize: '工具宽度',
+          upValue: '清洗收益',
+          upMax: '已满',
+          skinTitle: '泡沫皮肤',
+          skinModalTitle: '🫧 泡沫皮肤工坊',
+          skinModalSub: '换色录短视频更有视觉反差',
+          skinFree: '已拥有',
+          skinEquip: '使用中',
+          skinTryAd: '🎬 试用 60s',
+          skinBuy: '🪙 {n}',
+          skin_white: '经典白',
+          skin_pink: '草莓粉',
+          skin_mint: '薄荷绿',
+          skin_rainbow: '彩虹炫',
+          dirt_mud: '厚泥',
+          dirt_moss: '青苔',
+          dirt_paint: '颜料',
+          dirt_choco: '巧克力',
+          messUp: '泼脏重洗',
+          claimBtn: '🎁 领取宝物 ({found}/3)',
+          toastNeedStep: '请先完成“{step}”步骤',
+          toastStepToFoam: '厚泥刮净！换电动泡沫刷 🫧',
+          toastStepToWash: '满屏泡沫！开启高压水枪 💦',
+          toastStepToExtract: '污渍清光！快用吸水扒吸干 ✨',
+          toastTreasure: '{icon} 发现{name} +{bonus}！',
+          toastAllTreasures: '🎉 3 件宝物集齐！可领奖或洗净拿翻倍',
+          toastTimeOrb: '⏱️ 找到时间球 +{s}s！',
+          toastRushCleared: '🔥 通关！+{s}s 连洗下一张',
+          toastTurboOn: '⚡ 涡轮模式启动！30 秒超广角爽洗',
+          toastTurboEnd: '涡轮结束，点击可再次开启',
+          toastNoCoins: '还差 {n} 金币，再洗一张吧',
+          toastUpSize: '工具宽度升至 Lv.{n}！',
+          toastUpValue: '清洗收益提升至 x{m}！',
+          toastSkinOn: '已切换为“{name}”泡沫',
+          toastSkinTrial: '彩虹泡 60 秒免费试用中！',
+          toastMess: '已重新泼上“{dirt}”！',
+          toastMax: '已达最高等级！',
+          toastLangSaved: '已切换为简体中文',
+          winTitle: '焕然一新！',
+          winSubClassic: '{order} · 评级 {grade}',
+          winSubTreasure: '挖出 {found}/3 件古董 · {rug}',
+          lineBase: '基础订单报酬',
+          lineTreasure: '隐藏彩蛋／宝物',
+          linePerfect: '完美洗净额外奖',
+          lineTotal: '本单总收益',
+          adDoubleBtn: '🎬 看广告鉴定翻倍 (保底 x2 · 最高 x3)',
+          adDoubleDone: '✓ 鉴定加码 +{n} 已入账',
+          adAppraiseHit: '💎 专家暴击 x{m}！额外 +{n}',
+          nextOrderBtn: '下一位客户 →',
+          homeBtnText: '返回模式选择',
+          rushOverTitle: '时间到！',
+          rushOverSub: '本局完成 {rugs} 张地毯 · 最高纪录 {best}',
+          rushScoreLine: '本局得分',
+          rushCoinsLine: '获得金币',
+          rushReviveBtn: '🎬 看广告 +15 秒继续抢洗',
+          rushRetryBtn: '再挑战一局',
+          langModalTitle: '🌐 切换语言',
+          langModalSub: '所有文字实时切换并自动记住',
+          closeBtn: '关闭',
+          adTitle: '模拟激励视频广告',
+          adCountdown: '{s}s 后发放奖励',
+          adNote: '正式上线时只需替换 showRewardedAd() 内的 wx / tt 广告 SDK',
+          adPlaceTurbo: '免费试用 30 秒超大号涡轮工具',
+          adPlaceDouble: '专家鉴定：保底双倍，30% 概率三倍暴击',
+          adPlaceRevive: '极速挑战续命 +15 秒',
+          adPlaceSkin: '免费试用 60 秒彩虹炫彩泡沫',
+          rug_persian: '波斯毯',
+          rug_cobalt: '青花毯',
+          rug_emerald: '翡翠毯',
+          rug_sunset: '猫爪毯',
+          rug_checker: '潮玩毯',
+          rug_dragon: '金龙毯',
+          order_persian: '王阿姨的祖传波斯毯',
+          order_cobalt: '咖啡店打翻的青花毯',
+          order_emerald: '花园长满青苔的翡翠毯',
+          order_sunset: '猫主子踩脏的暖阳毯',
+          order_checker: '画室泼满颜料的棋盘毯',
+          order_dragon: '收藏家的皇室金龙毯',
+          tr_ring: '金戒指',
+          tr_coin: '古董金币',
+          tr_pearl: '大珍珠',
+          tr_crown: '小金冠',
+          tr_gem: '蓝宝石',
+          tr_trophy: '黄金徽章'
+        },
+        'en': {
+          docTitle: 'Carpet Wash Studio 2.5D',
+          hubTitle: '🧼 Carpet Wash 2.5D',
+          hubSub: 'Tactile ASMR · 4 Playable Modes',
+          resumeGame: '▶ Resume Current Rug',
+          mClassicName: 'Classic Studio',
+          mClassicDesc: '4-step wash + Appraisal jackpot',
+          mClassicTag: 'Lv.{n}',
+          mRushName: 'Speed Rush',
+          mRushDesc: '45s combo blast + time orbs',
+          mRushTag: 'Best: {n}',
+          mTreasureName: 'Treasure Dig',
+          mTreasureDesc: 'Excavate 3 hidden relics',
+          mTreasureTag: 'Bonus x2',
+          mSandboxName: 'Zen Sandbox',
+          mSandboxDesc: 'All tools & dirt freely unlocked',
+          mSandboxTag: 'ASMR',
+          levelLabel: 'Lv.{n} · {rug}',
+          rushLabel: 'Rush · {rug}',
+          treasureLabel: 'Dig · {rug}',
+          sandboxLabel: 'Zen · {rug}',
+          toolScrape: 'Scraper',
+          toolFoam: 'Scrubber',
+          toolWash: 'Jet Wash',
+          toolExtract: 'Squeegee',
+          chipScrape: '1.Scrape',
+          chipFoam: '2.Foam',
+          chipWash: '3.Jet',
+          chipExtract: '4.Dry',
+          rushChipFoam: '1.Foam',
+          rushChipWash: '2.Blast',
+          stepScrapeTitle: 'Step: Scrape thick mud',
+          stepFoamTitle: 'Step: Scrub puffy foam',
+          stepWashTitle: 'Step: Pressure jet wash',
+          stepExtractTitle: 'Step: Extract water dry',
+          rushFoamTitle: 'Rush: Fast foam coat',
+          rushWashTitle: 'Rush: Mega jet clear',
+          treasureTitle: 'Relics Found: {found} / 3',
+          sandboxTitle: 'Free Zen Mode · No Timer',
+          hintScrape: '👆 Drag to push 3D mud waves',
+          hintFoam: '🫧 Swirl thick creamy 3D foam',
+          hintWash: '💦 Fan jet slices through lather',
+          hintExtract: '✨ Extract wet film for dry glow',
+          hintTreasure: '🔍 Dig mud to uncover 3 relics',
+          hintRush: '⚡ Touch rug to start 45s rush!',
+          hintSandbox: '🎨 All tools open · mess up anytime',
+          turboBtn: '🎬 30s Turbo',
+          turboActive: '⚡ Turbo {s}s',
+          upSize: 'Brush Width',
+          upValue: 'Payout',
+          upMax: 'MAX',
+          skinTitle: 'Foam Skin',
+          skinModalTitle: '🫧 Foam Color Skins',
+          skinModalSub: 'Pop colors for viral wash clips',
+          skinFree: 'Owned',
+          skinEquip: 'Active',
+          skinTryAd: '🎬 Try 60s',
+          skinBuy: '🪙 {n}',
+          skin_white: 'Pearl',
+          skin_pink: 'Berry',
+          skin_mint: 'Mint',
+          skin_rainbow: 'Rainbow',
+          dirt_mud: 'Mud',
+          dirt_moss: 'Moss',
+          dirt_paint: 'Paint',
+          dirt_choco: 'Choco',
+          messUp: 'Mess Up',
+          claimBtn: '🎁 Claim Relics ({found}/3)',
+          toastNeedStep: 'Finish "{step}" first!',
+          toastStepToFoam: 'Mud off! Grab the scrubber 🫧',
+          toastStepToWash: 'Foamed! Fire the jet washer 💦',
+          toastStepToExtract: 'Clean! Squeegee dry to shine ✨',
+          toastTreasure: '{icon} Found {name} +{bonus}!',
+          toastAllTreasures: '🎉 All 3 relics found! Claim or 100% wash',
+          toastTimeOrb: '⏱️ Time Orb +{s}s!',
+          toastRushCleared: '🔥 Cleared! +{s}s next rug',
+          toastTurboOn: '⚡ Turbo Jet ON for 30s!',
+          toastTurboEnd: 'Turbo ended. Tap to reactivate',
+          toastNoCoins: 'Need {n} more coins!',
+          toastUpSize: 'Brush Width Lv.{n}!',
+          toastUpValue: 'Payout multiplier x{m}!',
+          toastSkinOn: 'Foam skin: {name}',
+          toastSkinTrial: 'Rainbow foam free trial (60s)!',
+          toastMess: 'Splattered fresh {dirt}!',
+          toastMax: 'Max level reached!',
+          toastLangSaved: 'Language set to English',
+          winTitle: 'Spotless!',
+          winSubClassic: '{order} · Rank {grade}',
+          winSubTreasure: 'Dug {found}/3 relics · {rug}',
+          lineBase: 'Order Base Reward',
+          lineTreasure: 'Hidden Relic Bonus',
+          linePerfect: '100% Wash Bonus',
+          lineTotal: 'Total Earned',
+          adDoubleBtn: '🎬 Ad Appraisal (x2 min · x3 crit!)',
+          adDoubleDone: '✓ Bonus +{n} claimed',
+          adAppraiseHit: '💎 Appraisal Crit x{m}! +{n}',
+          nextOrderBtn: 'Next Customer →',
+          homeBtnText: 'Mode Select',
+          rushOverTitle: "Time's Up!",
+          rushOverSub: '{rugs} rugs cleaned · Best {best}',
+          rushScoreLine: 'Run Score',
+          rushCoinsLine: 'Coins Earned',
+          rushReviveBtn: '🎬 Ad: +15s Continue',
+          rushRetryBtn: 'Play Again',
+          langModalTitle: '🌐 Select Language',
+          langModalSub: 'Updates live & saves automatically',
+          closeBtn: 'Close',
+          adTitle: 'Mock Rewarded Video Ad',
+          adCountdown: 'Reward in {s}s',
+          adNote: 'Replace showRewardedAd() with WeChat / Douyin SDK on launch',
+          adPlaceTurbo: '30s Mega Turbo Tool Trial',
+          adPlaceDouble: 'Appraisal: Guaranteed x2, 30% x3 crit',
+          adPlaceRevive: 'Rush Mode +15s Extra Time',
+          adPlaceSkin: '60s Rainbow Foam Free Trial',
+          rug_persian: 'Persian',
+          rug_cobalt: 'Cobalt',
+          rug_emerald: 'Emerald',
+          rug_sunset: 'Cat Paw',
+          rug_checker: 'Checker',
+          rug_dragon: 'Dragon',
+          order_persian: "Auntie's Vintage Persian",
+          order_cobalt: "Café's Spilled Cobalt Rug",
+          order_emerald: 'Mossy Garden Emerald',
+          order_sunset: 'Muddy Cat Paw Rug',
+          order_checker: 'Paint-Splashed Checker',
+          order_dragon: 'Royal Gold Dragon Rug',
+          tr_ring: 'Gold Ring',
+          tr_coin: 'Old Coin',
+          tr_pearl: 'Big Pearl',
+          tr_crown: 'Mini Crown',
+          tr_gem: 'Sapphire',
+          tr_trophy: 'Gold Crest'
+        },
+        'ja': {
+          docTitle: 'カーペット洗浄 2.5D · ASMR',
+          hubTitle: '🧼 カーペット洗浄 2.5D',
+          hubSub: '立体 ASMR · 4 つの遊びモード',
+          resumeGame: '▶ 洗浄に戻る',
+          mClassicName: 'クラシック依頼',
+          mClassicDesc: '4 工程本格洗浄＋鑑定ボーナス',
+          mClassicTag: 'Lv.{n}',
+          mRushName: 'スピード挑戦',
+          mRushDesc: '45 秒コンボ洗浄＋時間オーブ',
+          mRushTag: '最高: {n}',
+          mTreasureName: 'お宝発掘',
+          mTreasureDesc: '厚い泥から古美術 3 つを発掘',
+          mTreasureTag: 'Bonus x2',
+          mSandboxName: '無限ASMR',
+          mSandboxDesc: '全道具・汚れ自由切替で癒し',
+          mSandboxTag: '録画向け',
+          levelLabel: 'Lv.{n} · {rug}',
+          rushLabel: '高速 · {rug}',
+          treasureLabel: '発掘 · {rug}',
+          sandboxLabel: '自由 · {rug}',
+          toolScrape: 'スクレーパー',
+          toolFoam: '泡ブラシ',
+          toolWash: '高圧洗浄機',
+          toolExtract: '水切り',
+          chipScrape: '1.泥かき',
+          chipFoam: '2.泡立',
+          chipWash: '3.洗浄',
+          chipExtract: '4.吸水',
+          rushChipFoam: '1.泡噴射',
+          rushChipWash: '2.一気に',
+          stepScrapeTitle: '工程：厚い泥を削ぎ落とす',
+          stepFoamTitle: '工程：濃密な泡を塗る',
+          stepWashTitle: '工程：高圧水で一気に流す',
+          stepExtractTitle: '工程：水切りで仕上げ乾燥',
+          rushFoamTitle: '高速：泡を一気に広げる',
+          rushWashTitle: '高速：高圧水でクリア！',
+          treasureTitle: '発見したお宝：{found} / 3',
+          sandboxTitle: '自由モード · 時間無制限',
+          hintScrape: '👆 なぞって立体泥を削ろう',
+          hintFoam: '🫧 ふわふわの泡をたっぷり',
+          hintWash: '💦 扇状ジェットで泡を切断',
+          hintExtract: '✨ 水膜を吸ってツヤツヤに！',
+          hintTreasure: '🔍 泥を掘って光るお宝 3 個発見',
+          hintRush: '⚡ 触れると 45 秒カウント開始！',
+          hintSandbox: '🎨 上のバーからいつでも汚せる',
+          turboBtn: '🎬 30sターボ',
+          turboActive: '⚡ ターボ {s}s',
+          upSize: 'ブラシ幅',
+          upValue: '報酬倍率',
+          upMax: '最大',
+          skinTitle: '泡スキン',
+          skinModalTitle: '🫧 泡カラー変更',
+          skinModalSub: '動画映えするカラフルな泡',
+          skinFree: '所持済',
+          skinEquip: '使用中',
+          skinTryAd: '🎬 60s試用',
+          skinBuy: '🪙 {n}',
+          skin_white: 'パール',
+          skin_pink: 'ベリー',
+          skin_mint: 'ミント',
+          skin_rainbow: '虹色',
+          dirt_mud: '泥',
+          dirt_moss: 'コケ',
+          dirt_paint: 'ペンキ',
+          dirt_choco: 'チョコ',
+          messUp: '汚し直す',
+          claimBtn: '🎁 お宝受取 ({found}/3)',
+          toastNeedStep: '先に「{step}」を完了してね',
+          toastStepToFoam: '泥除去完了！泡ブラシへ 🫧',
+          toastStepToWash: '泡だらけ！高圧洗浄機へ 💦',
+          toastStepToExtract: '汚れ落ちた！水切りで乾燥 ✨',
+          toastTreasure: '{icon} {name}発見 +{bonus}！',
+          toastAllTreasures: '🎉 3つコンプ！受取か100%洗浄で倍増',
+          toastTimeOrb: '⏱️ タイム回復 +{s}s！',
+          toastRushCleared: '🔥 クリア！+{s}s 次の絨毯へ',
+          toastTurboOn: '⚡ 30秒メガターボ発動！',
+          toastTurboEnd: 'ターボ終了。タップで再発動',
+          toastNoCoins: 'あと {n} コイン必要です',
+          toastUpSize: 'ブラシ幅が Lv.{n} に！',
+          toastUpValue: '報酬倍率が x{m} に！',
+          toastSkinOn: '泡を「{name}」に変更',
+          toastSkinTrial: '虹色泡 60秒試用中！',
+          toastMess: '「{dirt}」をかけ直しました！',
+          toastMax: '最大レベルです！',
+          toastLangSaved: '日本語に設定しました',
+          winTitle: 'ピッカピカ！',
+          winSubClassic: '{order} · 評価 {grade}',
+          winSubTreasure: '発掘 {found}/3 · {rug}',
+          lineBase: '基本報酬',
+          lineTreasure: '隠しお宝ボーナス',
+          linePerfect: '100% 完洗ボーナス',
+          lineTotal: '合計獲得',
+          adDoubleBtn: '🎬 広告で鑑定倍増 (2倍保証・最大3倍)',
+          adDoubleDone: '✓ ボーナス +{n} 受取済',
+          adAppraiseHit: '💎 鑑定クリティカル x{m}！+{n}',
+          nextOrderBtn: '次のお客さん →',
+          homeBtnText: 'モード選択へ',
+          rushOverTitle: 'タイムアップ！',
+          rushOverSub: '完了 {rugs} 枚 · 最高記録 {best}',
+          rushScoreLine: 'スコア',
+          rushCoinsLine: '獲得コイン',
+          rushReviveBtn: '🎬 広告で +15秒 続行',
+          rushRetryBtn: 'もう一度挑戦',
+          langModalTitle: '🌐 言語設定',
+          langModalSub: '全テキストを即時切替・自動保存',
+          closeBtn: '閉じる',
+          adTitle: 'リワード動画広告（デモ）',
+          adCountdown: 'あと {s}s で報酬付与',
+          adNote: '本番公開時は showRewardedAd() を公式 SDK に差し替えてください',
+          adPlaceTurbo: '30秒メガターボ無料試用',
+          adPlaceDouble: '鑑定倍増：2倍保証・30%で3倍',
+          adPlaceRevive: 'スピード挑戦 +15秒 延長',
+          adPlaceSkin: '虹色フォーム 60秒 無料試用',
+          rug_persian: 'ペルシャ',
+          rug_cobalt: '藍タイル',
+          rug_emerald: '翡翠',
+          rug_sunset: '肉球',
+          rug_checker: 'チェック',
+          rug_dragon: '金龍',
+          order_persian: '老舗のペルシャ絨毯',
+          order_cobalt: 'カフェの汚れた藍絨毯',
+          order_emerald: '苔だらけの庭園絨毯',
+          order_sunset: '猫の泥んこ肉球ラグ',
+          order_checker: '絵具まみれの市松ラグ',
+          order_dragon: '王家の金龍カーペット',
+          tr_ring: '金の指輪',
+          tr_coin: '古銭コイン',
+          tr_pearl: '大真珠',
+          tr_crown: 'ミニ王冠',
+          tr_gem: 'サファイア',
+          tr_trophy: '黄金の紋章'
+        },
+        'ko': {
+          docTitle: '카펫 세척 시뮬레이터 2.5D',
+          hubTitle: '🧼 카펫 세척 스튜디오 2.5D',
+          hubSub: '입체 ASMR · 4가지 재미 모드',
+          resumeGame: '▶ 세척으로 돌아가기',
+          mClassicName: '클래식 의뢰',
+          mClassicDesc: '4단계 정밀 세척 + 감정 대박',
+          mClassicTag: 'Lv.{n}',
+          mRushName: '스피드 러시',
+          mRushDesc: '45초 콤보 세척 + 시간 오브',
+          mRushTag: '최고: {n}',
+          mTreasureName: '보물 발굴',
+          mTreasureDesc: '두꺼운 진흙 속 유물 3개 찾기',
+          mTreasureTag: 'Bonus x2',
+          mSandboxName: '무한 ASMR',
+          mSandboxDesc: '모든 도구/오염 자유 전환',
+          mSandboxTag: '녹화 추천',
+          levelLabel: 'Lv.{n} · {rug}',
+          rushLabel: '러시 · {rug}',
+          treasureLabel: '발굴 · {rug}',
+          sandboxLabel: '자유 · {rug}',
+          toolScrape: '스크레이퍼',
+          toolFoam: '거품 솔',
+          toolWash: '고압 세척',
+          toolExtract: '흡수기',
+          chipScrape: '1.긁기',
+          chipFoam: '2.거품',
+          chipWash: '3.세척',
+          chipExtract: '4.건조',
+          rushChipFoam: '1.거품',
+          rushChipWash: '2.발사',
+          stepScrapeTitle: '단계: 두꺼운 진흙 긁기',
+          stepFoamTitle: '단계: 쫀쫀한 거품 칠하기',
+          stepWashTitle: '단계: 고압 물줄기로 세척',
+          stepExtractTitle: '단계: 물기 흡수 및 마무리',
+          rushFoamTitle: '러시: 빠르게 거품 도포',
+          rushWashTitle: '러시: 고압 세척 클리어',
+          treasureTitle: '발견한 보물: {found} / 3',
+          sandboxTitle: '자유 모드 · 시간 무제한',
+          hintScrape: '👆 밀어서 입체 진흙을 긁어내세요',
+          hintFoam: '🫧 3D 거품을 풍성하게 칠해요',
+          hintWash: '💦 부채꼴 물줄기로 거품 컷!',
+          hintExtract: '✨ 물기를 빨아들여 반짝반짝!',
+          hintTreasure: '🔍 진흙 속 빛나는 유물 3개 찾기',
+          hintRush: '⚡ 터치하면 45초 타이머 시작!',
+          hintSandbox: '🎨 상단 버튼으로 오염 자유 리셋',
+          turboBtn: '🎬 30s터보',
+          turboActive: '⚡ 터보 {s}s',
+          upSize: '브러시 폭',
+          upValue: '수익 배율',
+          upMax: '최대',
+          skinTitle: '거품 스킨',
+          skinModalTitle: '🫧 거품 컬러 스킨',
+          skinModalSub: '숏폼 영상용 화려한 거품!',
+          skinFree: '보유 중',
+          skinEquip: '적용 중',
+          skinTryAd: '🎬 60s 체험',
+          skinBuy: '🪙 {n}',
+          skin_white: '펄 화이트',
+          skin_pink: '베리 핑크',
+          skin_mint: '민트',
+          skin_rainbow: '레인보우',
+          dirt_mud: '진흙',
+          dirt_moss: '이끼',
+          dirt_paint: '페인트',
+          dirt_choco: '초코',
+          messUp: '더럽히기',
+          claimBtn: '🎁 보물 수령 ({found}/3)',
+          toastNeedStep: '먼저 "{step}" 단계를 끝내세요',
+          toastStepToFoam: '진흙 제거 완료! 거품 솔 사용 🫧',
+          toastStepToWash: '거품 가득! 고압 세척기 시작 💦',
+          toastStepToExtract: '세척 완료! 물기 흡수기로 마무리 ✨',
+          toastTreasure: '{icon} {name} 발견 +{bonus}!',
+          toastAllTreasures: '🎉 3개 모두 발견! 수령하거나 100% 세척',
+          toastTimeOrb: '⏱️ 시간 오브 +{s}s!',
+          toastRushCleared: '🔥 클리어! +{s}s 다음 카펫',
+          toastTurboOn: '⚡ 30초 메가 터보 발동!',
+          toastTurboEnd: '터보 종료. 다시 눌러 활성화',
+          toastNoCoins: '코인이 {n} 부족해요',
+          toastUpSize: '브러시 폭 Lv.{n} 달성!',
+          toastUpValue: '수익 배율 x{m} 상승!',
+          toastSkinOn: '거품 변경: {name}',
+          toastSkinTrial: '레인보우 거품 60초 체험 중!',
+          toastMess: '{dirt} 오염을 새로 뿌렸어요!',
+          toastMax: '최고 레벨입니다!',
+          toastLangSaved: '한국어로 변경되었습니다',
+          winTitle: '새것처럼 반짝!',
+          winSubClassic: '{order} · 등급 {grade}',
+          winSubTreasure: '유물 {found}/3 발굴 · {rug}',
+          lineBase: '기본 보상',
+          lineTreasure: '숨은 보물 보너스',
+          linePerfect: '100% 세척 보너스',
+          lineTotal: '총 획득',
+          adDoubleBtn: '🎬 광고 감정 배수 (2배 보장 · 최대 3배)',
+          adDoubleDone: '✓ 보너스 +{n} 지급됨',
+          adAppraiseHit: '💎 감정 대박 x{m}! +{n}',
+          nextOrderBtn: '다음 손님 →',
+          homeBtnText: '모드 선택',
+          rushOverTitle: '시간 종료!',
+          rushOverSub: '세척 {rugs}장 · 최고 기록 {best}',
+          rushScoreLine: '점수',
+          rushCoinsLine: '획득 코인',
+          rushReviveBtn: '🎬 광고 보고 +15초 연장',
+          rushRetryBtn: '다시 도전',
+          langModalTitle: '🌐 언어 선택',
+          langModalSub: '모든 텍스트 즉시 변경 & 자동 저장',
+          closeBtn: '닫기',
+          adTitle: '보상형 동영상 광고 (데모)',
+          adCountdown: '{s}초 후 보상 지급',
+          adNote: '실제 출시 시 showRewardedAd() 내부를 공식 SDK로 교체하세요',
+          adPlaceTurbo: '30초 메가 터보 무료 체험',
+          adPlaceDouble: '감정 보너스: 2배 보장, 30% 확률 3배',
+          adPlaceRevive: '스피드 러시 +15초 연장',
+          adPlaceSkin: '레인보우 거품 60초 무료 체험',
+          rug_persian: '페르시안',
+          rug_cobalt: '코발트',
+          rug_emerald: '에메랄드',
+          rug_sunset: '고양이발',
+          rug_checker: '체커보드',
+          rug_dragon: '황금용',
+          order_persian: '할머니의 빈티지 페르시안',
+          order_cobalt: '카페에서 쏟은 코발트 러그',
+          order_emerald: '이끼 낀 정원 에메랄드',
+          order_sunset: '고양이가 더럽힌 발자국 러그',
+          order_checker: '물감 범벅 체커보드 러그',
+          order_dragon: '왕실 황금용 카펫',
+          tr_ring: '금반지',
+          tr_coin: '고대 금화',
+          tr_pearl: '왕진주',
+          tr_crown: '미니 왕관',
+          tr_gem: '사파이어',
+          tr_trophy: '황금 휘장'
+        }
+      };
+
+      // ============================================================
+      // 2. 常數與資料表
+      // ============================================================
+      const W = 540;
+      const H = 720;
+      const RUG_X = 48;
+      const RUG_Y = 74;
+      const RUG_W = 444;
+      const RUG_H = 564;
+      const RUG_R = 14;
+
+      const COLS = 36;
+      const ROWS = 48;
+      const TOTAL_CELLS = COLS * ROWS;
+
+      const STORAGE_KEY = 'carpet_wash_v2_save';
+
+      const LEVELS = [
+        { id: 1, theme: 'persian', dirt: 'mud',   baseReward: 65,  tr: { icon: '💍', key: 'tr_ring',   bonus: 35 } },
+        { id: 2, theme: 'cobalt',  dirt: 'choco', baseReward: 80,  tr: { icon: '🪙', key: 'tr_coin',   bonus: 40 } },
+        { id: 3, theme: 'emerald', dirt: 'moss',  baseReward: 95,  tr: { icon: '🦪', key: 'tr_pearl',  bonus: 45 } },
+        { id: 4, theme: 'sunset',  dirt: 'mud',   baseReward: 110, tr: { icon: '👑', key: 'tr_crown',  bonus: 55 } },
+        { id: 5, theme: 'checker', dirt: 'paint', baseReward: 125, tr: { icon: '💎', key: 'tr_gem',    bonus: 65 } },
+        { id: 6, theme: 'dragon',  dirt: 'choco', baseReward: 145, tr: { icon: '🏆', key: 'tr_trophy', bonus: 80 } }
+      ];
+
+      const EXTRA_TREASURES = [
+        { icon: '💍', key: 'tr_ring', bonus: 35 },
+        { icon: '🪙', key: 'tr_coin', bonus: 40 },
+        { icon: '🦪', key: 'tr_pearl', bonus: 45 },
+        { icon: '👑', key: 'tr_crown', bonus: 55 },
+        { icon: '💎', key: 'tr_gem', bonus: 65 },
+        { icon: '🏆', key: 'tr_trophy', bonus: 80 }
+      ];
+
+      const DIRT_PRESETS = {
+        mud:   { base: '#4b3322', alt: '#2f1e12', hi: '#826142', stain: '#886e4f', speck: 'rgba(20,12,6,0.5)' },
+        moss:  { base: '#2f4526', alt: '#1f3018', hi: '#5a7846', stain: '#5f7349', speck: 'rgba(42,68,26,0.55)' },
+        paint: { base: '#46395c', alt: '#d94862', hi: '#ffd43b', stain: '#6d5e80', speck: 'rgba(40,180,220,0.65)' },
+        choco: { base: '#3d2217', alt: '#24120b', hi: '#784c35', stain: '#7a523c', speck: 'rgba(245,190,110,0.48)' }
+      };
+
+      const FOAM_SKINS = [
+        { id: 'white',   icon: '⚪', cost: 0,   sw: 'radial-gradient(circle at 30% 25%, #fff, #d8eefc)', core: 'rgba(255,255,255,0.96)', mid: 'rgba(220,242,255,0.88)', shade: 'rgba(130,180,210,0.42)' },
+        { id: 'pink',    icon: '🩷', cost: 60,  sw: 'radial-gradient(circle at 30% 25%, #fff0f6, #f783ac)', core: 'rgba(255,240,247,0.96)', mid: 'rgba(255,194,218,0.88)', shade: 'rgba(195,95,135,0.38)' },
+        { id: 'mint',    icon: '🟢', cost: 90,  sw: 'radial-gradient(circle at 30% 25%, #e6fcf5, #38d9a9)', core: 'rgba(235,255,248,0.96)', mid: 'rgba(170,240,215,0.88)', shade: 'rgba(45,145,120,0.38)' },
+        { id: 'rainbow', icon: '🌈', cost: 240, adTrial: true, sw: 'conic-gradient(#ff6b6b,#ffd43b,#51cf66,#339af0,#cc5de8,#ff6b6b)', core: null, mid: null, shade: 'rgba(80,60,120,0.28)' }
+      ];
+
+      function detectLang() {
+        const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        for (const raw of list) {
+          const l = String(raw).toLowerCase();
+          if (l.startsWith('zh-tw') || l.startsWith('zh-hk') || l.startsWith('zh-mo') || l.includes('hant')) return 'zh-Hant';
+          if (l.startsWith('zh')) return 'zh-Hans';
+          if (l.startsWith('ja')) return 'ja';
+          if (l.startsWith('ko')) return 'ko';
+          if (l.startsWith('en')) return 'en';
+        }
+        return 'en';
+      }
+
+      function loadSave() {
+        const fallback = {
+          coins: 0, levelNum: 1, sizeLv: 1, valueLv: 1,
+          soundOn: true, vibeOn: true, lang: detectLang(),
+          rushBest: 0, unlockedSkins: ['white'], activeSkin: 'white'
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const d = JSON.parse(raw);
+          const validLang = I18N[d.lang] ? d.lang : detectLang();
+          const skins = Array.isArray(d.unlockedSkins) ? d.unlockedSkins.filter((s) => FOAM_SKINS.some((k) => k.id === s)) : ['white'];
+          if (!skins.includes('white')) skins.push('white');
+          return {
+            coins: Number.isFinite(d.coins) && d.coins >= 0 ? Math.floor(d.coins) : 0,
+            levelNum: Number.isFinite(d.levelNum) && d.levelNum >= 1 ? Math.floor(d.levelNum) : 1,
+            sizeLv: Number.isFinite(d.sizeLv) && d.sizeLv >= 1 ? Math.min(8, Math.floor(d.sizeLv)) : 1,
+            valueLv: Number.isFinite(d.valueLv) && d.valueLv >= 1 ? Math.min(8, Math.floor(d.valueLv)) : 1,
+            soundOn: typeof d.soundOn === 'boolean' ? d.soundOn : true,
+            vibeOn: typeof d.vibeOn === 'boolean' ? d.vibeOn : true,
+            lang: validLang,
+            rushBest: Number.isFinite(d.rushBest) && d.rushBest >= 0 ? Math.floor(d.rushBest) : 0,
+            unlockedSkins: skins,
+            activeSkin: FOAM_SKINS.some((k) => k.id === d.activeSkin) && skins.includes(d.activeSkin) ? d.activeSkin : 'white'
+          };
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      const save = loadSave();
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+      }
+
+      function t(key, vars) {
+        const dict = I18N[save.lang] || I18N.en;
+        let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+        if (vars) {
+          for (const k in vars) {
+            str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+          }
+        }
+        return str;
+      }
+
+      // ============================================================
+      // 3. DOM 參照與離屏畫布
+      // ============================================================
+      const mainCanvas = document.getElementById('mainCanvas');
+      const mainCtx = mainCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      const homeBtn = document.getElementById('homeBtn');
+      const levelLabel = document.getElementById('levelLabel');
+      const coinCount = document.getElementById('coinCount');
+      const langBtn = document.getElementById('langBtn');
+      const langCode = document.getElementById('langCode');
+      const soundBtn = document.getElementById('soundBtn');
+      const vibeBtn = document.getElementById('vibeBtn');
+
+      const stepsRow = document.getElementById('stepsRow');
+      const sandboxBar = document.getElementById('sandboxBar');
+      const progressTurboRow = document.getElementById('progressTurboRow');
+      const stepTitle = document.getElementById('stepTitle');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const turboBtn = document.getElementById('turboBtn');
+
+      const toastEl = document.getElementById('toast');
+      const hintBadge = document.getElementById('hintBadge');
+      const claimBtn = document.getElementById('claimBtn');
+
+      const toolBtns = {
+        scrape: document.getElementById('toolBtn-scrape'),
+        foam: document.getElementById('toolBtn-foam'),
+        wash: document.getElementById('toolBtn-wash'),
+        extract: document.getElementById('toolBtn-extract')
+      };
+
+      const upSizeBtn = document.getElementById('upSizeBtn');
+      const upSizeTitle = document.getElementById('upSizeTitle');
+      const upSizeMeta = document.getElementById('upSizeMeta');
+      const upValueBtn = document.getElementById('upValueBtn');
+      const upValueTitle = document.getElementById('upValueTitle');
+      const upValueMeta = document.getElementById('upValueMeta');
+      const skinBtn = document.getElementById('skinBtn');
+      const skinTitle = document.getElementById('skinTitle');
+      const skinMeta = document.getElementById('skinMeta');
+
+      const homeOverlay = document.getElementById('homeOverlay');
+      const hubCoins = document.getElementById('hubCoins');
+      const hubLangRow = document.getElementById('hubLangRow');
+      const resumeGameBtn = document.getElementById('resumeGameBtn');
+
+      const winOverlay = document.getElementById('winOverlay');
+      const winEmoji = document.getElementById('winEmoji');
+      const winTitle = document.getElementById('winTitle');
+      const winSub = document.getElementById('winSub');
+      const winSummary = document.getElementById('winSummary');
+      const winAdBtn = document.getElementById('winAdBtn');
+      const winNextBtn = document.getElementById('winNextBtn');
+      const winHomeBtn = document.getElementById('winHomeBtn');
+
+      const rushOverOverlay = document.getElementById('rushOverOverlay');
+      const rushOverTitle = document.getElementById('rushOverTitle');
+      const rushOverSub = document.getElementById('rushOverSub');
+      const rushSummary = document.getElementById('rushSummary');
+      const rushReviveBtn = document.getElementById('rushReviveBtn');
+      const rushRetryBtn = document.getElementById('rushRetryBtn');
+      const rushHomeBtn = document.getElementById('rushHomeBtn');
+
+      const skinOverlay = document.getElementById('skinOverlay');
+      const skinModalTitle = document.getElementById('skinModalTitle');
+      const skinModalSub = document.getElementById('skinModalSub');
+      const skinGrid = document.getElementById('skinGrid');
+      const skinCloseBtn = document.getElementById('skinCloseBtn');
+
+      const langOverlay = document.getElementById('langOverlay');
+      const langModalTitle = document.getElementById('langModalTitle');
+      const langModalSub = document.getElementById('langModalSub');
+      const langList = document.getElementById('langList');
+      const langCloseBtn = document.getElementById('langCloseBtn');
+
+      const adOverlay = document.getElementById('adOverlay');
+      const adModalTitle = document.getElementById('adModalTitle');
+      const adPlacementLabel = document.getElementById('adPlacementLabel');
+      const adBarFill = document.getElementById('adBarFill');
+      const adCountdownText = document.getElementById('adCountdownText');
+      const adNote = document.getElementById('adNote');
+
+      function mkCanvas() {
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        return c;
+      }
+
+      const bgCanvas = mkCanvas();
+      const bgCtx = bgCanvas.getContext('2d');
+      const carpetCanvas = mkCanvas();
+      const carpetCtx = carpetCanvas.getContext('2d');
+      const wetCanvas = mkCanvas();
+      const wetCtx = wetCanvas.getContext('2d');
+      const stainCanvas = mkCanvas();
+      const stainCtx = stainCanvas.getContext('2d');
+      const mudCanvas = mkCanvas();
+      const mudCtx = mudCanvas.getContext('2d');
+      const foamCanvas = mkCanvas();
+      const foamCtx = foamCanvas.getContext('2d');
+
+      // ============================================================
+      // 4. 遊戲狀態
+      // ============================================================
+      let currentMode = 'classic'; // classic | rush | treasure | sandbox
+      let gameActive = false;
+      let currentLevel = LEVELS[0];
+      let currentDirtKey = 'mud';
+      let currentRugIdx = 0;
+
+      let stepOrder = ['scrape', 'foam', 'wash', 'extract'];
+      let stepIdx = 0;
+      let activeTool = 'scrape';
+
+      let clearedMask = new Uint8Array(TOTAL_CELLS);
+      let clearedCount = 0;
+      let stepProgress = 0;
+      let levelWon = false;
+      let hasInteracted = false;
+
+      // 極速模式
+      let rushTime = 45;
+      let rushStarted = false;
+      let rushScore = 0;
+      let rushRugsDone = 0;
+      let rushCoins = 0;
+      let rushCombo = 1;
+      let rushComboTimer = 0;
+      let rushRevivedOnce = false;
+      let timeOrb = null; // { x, y, found }
+
+      // 尋寶／彩蛋
+      let treasures = []; // [{ x, y, icon, key, bonus, hits, found }]
+      let bonusCollectedCoins = 0;
+      let lastWinBase = 0;
+      let lastWinBonus = 0;
+      let lastWinPerfect = 0;
+      let doubleClaimed = false;
+
+      // 渦輪與皮膚試用
+      let turboRemaining = 0;
+      let skinTrialRemaining = 0;
+      let adPlaying = false;
+      let adPlacementKey = 'adPlaceTurbo';
+
+      // 觸控與動畫
+      let isPointerDown = false;
+      let activePointerId = null;
+      let pointerPos = { x: W / 2, y: H / 2, visible: false };
+      let lastPt = null;
+      let moveVec = { x: 0, y: -1 };
+      let moveSpeed = 0;
+      let brushSpinAngle = 0;
+      let mudWaveEnergy = 0;
+      let rainbowHue = 0;
+      let lastVibeTime = 0;
+      let transition = null;
+      let mudAlpha = 1;
+      let stainAlpha = 1;
+      let foamAlpha = 1;
+      let wetAlpha = 1;
+      let sparkleTick = 0;
+
+      const particles = [];
+      const floatTexts = [];
+      let toastTimer = null;
+
+      // ============================================================
+      // 5. 基礎工具與 Web Audio ASMR 合成器
+      // ============================================================
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function seededRandom(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+      }
+
+      function showToast(msg, ms = 1850) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      function spawnFloat(x, y, text, color = '#ffe26b') {
+        floatTexts.push({ x, y, text, color, life: 1.05, vy: -48 });
+      }
+
+      function triggerVibe(ms = 12) {
+        if (!save.vibeOn || !navigator.vibrate) return;
+        const now = performance.now();
+        if (now - lastVibeTime < 90) return;
+        lastVibeTime = now;
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+
+      let audioCtx = null, scrubGain = null, scrubFilter = null, scrubSrc = null;
+      let audioReady = false, lastBubblePop = 0;
+
+      function ensureAudio() {
+        if (!save.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            const len = audioCtx.sampleRate * 2;
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < len; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + w * 0.029;
+              b1 = 0.985 * b1 + w * 0.032;
+              b2 = 0.950 * b2 + w * 0.048;
+              data[i] = (b0 + b1 + b2 + w * 0.16) * 1.45;
+            }
+            scrubSrc = audioCtx.createBufferSource();
+            scrubSrc.buffer = buf;
+            scrubSrc.loop = true;
+
+            scrubFilter = audioCtx.createBiquadFilter();
+            scrubFilter.type = 'bandpass';
+            scrubFilter.frequency.value = 500;
+            scrubFilter.Q.value = 1.2;
+
+            scrubGain = audioCtx.createGain();
+            scrubGain.gain.value = 0;
+
+            scrubSrc.connect(scrubFilter);
+            scrubFilter.connect(scrubGain);
+            scrubGain.connect(audioCtx.destination);
+            scrubSrc.start();
+            audioReady = true;
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+      }
+
+      function updateScrubSound(active, spd) {
+        if (!audioReady || !audioCtx || !scrubGain || !scrubFilter) return;
+        const now = audioCtx.currentTime;
+        if (!save.soundOn || !active) {
+          scrubGain.gain.setTargetAtTime(0, now, 0.045);
+          return;
+        }
+        const n = Math.min(1, 0.3 + spd / 22);
+        if (activeTool === 'scrape') {
+          scrubFilter.type = 'bandpass';
+          scrubFilter.frequency.setTargetAtTime(360 + n * 240, now, 0.04);
+          scrubFilter.Q.setTargetAtTime(1.8, now, 0.04);
+          scrubGain.gain.setTargetAtTime(0.095 * n, now, 0.03);
+        } else if (activeTool === 'foam') {
+          scrubFilter.type = 'bandpass';
+          scrubFilter.frequency.setTargetAtTime(1650 + n * 580, now, 0.04);
+          scrubFilter.Q.setTargetAtTime(1.0, now, 0.04);
+          scrubGain.gain.setTargetAtTime(0.068 * n, now, 0.03);
+          const ms = performance.now();
+          if (ms - lastBubblePop > 70 + Math.random() * 85) {
+            lastBubblePop = ms;
+            playTone(640 + Math.random() * 680, 0.04, 'sine', 0.03);
+          }
+        } else if (activeTool === 'wash') {
+          scrubFilter.type = 'highpass';
+          scrubFilter.frequency.setTargetAtTime(1180 + n * 700, now, 0.04);
+          scrubFilter.Q.setTargetAtTime(0.65, now, 0.04);
+          scrubGain.gain.setTargetAtTime((turboRemaining > 0 ? 0.135 : 0.1) * n, now, 0.03);
+        } else {
+          scrubFilter.type = 'bandpass';
+          scrubFilter.frequency.setTargetAtTime(920 + n * 520, now, 0.04);
+          scrubFilter.Q.setTargetAtTime(2.6, now, 0.04);
+          scrubGain.gain.setTargetAtTime(0.072 * n, now, 0.03);
+        }
+      }
+
+      function playTone(freq, dur = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+        if (!save.soundOn || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function playClick() { ensureAudio(); playTone(560, 0.055, 'sine', 0.055); }
+      function playStepDone() {
+        ensureAudio();
+        playTone(523, 0.14, 'triangle', 0.095, 0);
+        playTone(659, 0.14, 'triangle', 0.095, 0.075);
+        playTone(784, 0.24, 'triangle', 0.11, 0.15);
+      }
+      function playTreasureChime() {
+        ensureAudio();
+        playTone(1174, 0.12, 'sine', 0.09, 0);
+        playTone(1568, 0.14, 'sine', 0.09, 0.06);
+        playTone(2093, 0.26, 'sine', 0.11, 0.12);
+      }
+      function playWinChime() {
+        ensureAudio();
+        playTone(523, 0.15, 'triangle', 0.1, 0);
+        playTone(659, 0.15, 'triangle', 0.1, 0.07);
+        playTone(784, 0.17, 'triangle', 0.1, 0.14);
+        playTone(1046, 0.42, 'triangle', 0.12, 0.23);
+      }
+
+      // ============================================================
+      // 6. 2.5D 工作室洗車房背景 + 6 款精緻地毯 + 4 款污漬浮雕
+      // ============================================================
+      function drawStudioBg() {
+        const ctx = bgCtx;
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#c8d2da');
+        g.addColorStop(0.5, '#b6c2cb');
+        g.addColorStop(1, '#99a7b2');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // 透視濕混凝土磁磚線
+        ctx.strokeStyle = 'rgba(55, 70, 84, 0.14)';
+        ctx.lineWidth = 2;
+        for (let y = 0; y <= H; y += 90) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        const vx = W / 2, vy = -260;
+        for (let i = -5; i <= 5; i++) {
+          const bx = vx + i * 118;
+          ctx.beginPath(); ctx.moveTo(vx + i * 66, 0); ctx.lineTo(bx, H); ctx.stroke();
+        }
+
+        // 濕地板反光水窪
+        const puddles = [
+          [55, 165, 48, 22], [492, 230, 42, 18], [62, 540, 56, 26], [488, 520, 48, 28], [260, 682, 165, 28]
+        ];
+        puddles.forEach(([px, py, rx, ry]) => {
+          const pg = ctx.createRadialGradient(px - 8, py - 4, 4, px, py, rx);
+          pg.addColorStop(0, 'rgba(225, 245, 255, 0.42)');
+          pg.addColorStop(0.65, 'rgba(130, 175, 200, 0.22)');
+          pg.addColorStop(1, 'rgba(120, 160, 180, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 底部立體金屬排水溝
+        ctx.fillStyle = '#53606c';
+        drawRoundRect(ctx, 110, 686, 320, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = '#252e36';
+        for (let sx = 122; sx < 418; sx += 16) {
+          ctx.fillRect(sx, 690, 9, 14);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.5;
+        drawRoundRect(ctx, 110, 686, 320, 22, 6);
+        ctx.stroke();
+
+        // 右上角裝飾水桶 + 左上角藍水管盤
+        ctx.save();
+        ctx.fillStyle = 'rgba(20, 30, 40, 0.18)';
+        ctx.beginPath(); ctx.ellipse(506, 34, 28, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f2b824';
+        ctx.beginPath(); ctx.arc(503, 24, 23, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38a7c7';
+        ctx.beginPath(); ctx.arc(503, 24, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffda6b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(503, 24, 23, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = '#2272a8';
+        ctx.lineWidth = 7;
+        for (let r = 14; r <= 28; r += 7) {
+          ctx.beginPath(); ctx.arc(28, 22, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+
+        // 頂部柔光燈束
+        const light = ctx.createRadialGradient(W * 0.3, -40, 20, W * 0.45, H * 0.4, H * 0.78);
+        light.addColorStop(0, 'rgba(255,252,240,0.34)');
+        light.addColorStop(1, 'rgba(25,35,45,0.16)');
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawDiamond(ctx, x, y, rx, ry) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - ry);
+        ctx.lineTo(x + rx, y);
+        ctx.lineTo(x, y + ry);
+        ctx.lineTo(x - rx, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawCarpetPattern(theme, seed) {
+        const ctx = carpetCtx;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        drawRoundRect(ctx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+        ctx.clip();
+
+        const cx = RUG_X + RUG_W / 2;
+        const cy = RUG_Y + RUG_H / 2;
+
+        if (theme === 'persian') {
+          ctx.fillStyle = '#8f1b28';
+          ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+          ctx.strokeStyle = '#ecc05c'; ctx.lineWidth = 14; ctx.strokeRect(RUG_X + 18, RUG_Y + 18, RUG_W - 36, RUG_H - 36);
+          ctx.strokeStyle = '#1b3152'; ctx.lineWidth = 24; ctx.strokeRect(RUG_X + 44, RUG_Y + 44, RUG_W - 88, RUG_H - 88);
+          ctx.strokeStyle = '#faf0dc'; ctx.lineWidth = 5; ctx.strokeRect(RUG_X + 68, RUG_Y + 68, RUG_W - 136, RUG_H - 136);
+          ctx.fillStyle = '#ecc05c';
+          for (let x = RUG_X + 54; x < RUG_X + RUG_W - 44; x += 28) { drawDiamond(ctx, x, RUG_Y + 44, 7, 7); drawDiamond(ctx, x, RUG_Y + RUG_H - 44, 7, 7); }
+          for (let y = RUG_Y + 72; y < RUG_Y + RUG_H - 60; y += 28) { drawDiamond(ctx, RUG_X + 44, y, 7, 7); drawDiamond(ctx, RUG_X + RUG_W - 44, y, 7, 7); }
+          ctx.fillStyle = '#faf0dc'; drawDiamond(ctx, cx, cy, 114, 158);
+          ctx.fillStyle = '#1b3152'; drawDiamond(ctx, cx, cy, 90, 126);
+          ctx.fillStyle = '#ecc05c'; drawDiamond(ctx, cx, cy, 58, 84);
+          ctx.fillStyle = '#8f1b28'; drawDiamond(ctx, cx, cy, 32, 46);
+          ctx.fillStyle = '#faf0dc'; ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+        } else if (theme === 'cobalt') {
+          ctx.fillStyle = '#154475'; ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+          ctx.fillStyle = '#f5efe3'; ctx.fillRect(RUG_X + 42, RUG_Y + 42, RUG_W - 84, RUG_H - 84);
+          for (let y = RUG_Y + 66; y < RUG_Y + RUG_H - 46; y += 52) {
+            for (let x = RUG_X + 66; x < RUG_X + RUG_W - 46; x += 52) {
+              ctx.fillStyle = '#2d82bd'; drawDiamond(ctx, x, y, 21, 21);
+              ctx.fillStyle = '#e06b42'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.strokeStyle = '#e06b42'; ctx.lineWidth = 8; ctx.strokeRect(RUG_X + 20, RUG_Y + 20, RUG_W - 40, RUG_H - 40);
+          ctx.fillStyle = '#154475'; ctx.beginPath(); ctx.arc(cx, cy, 76, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f5efe3'; ctx.lineWidth = 6; ctx.stroke();
+          ctx.fillStyle = '#e06b42'; drawDiamond(ctx, cx, cy, 44, 44);
+          ctx.fillStyle = '#f5efe3'; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+        } else if (theme === 'emerald') {
+          ctx.fillStyle = '#145240'; ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+          ctx.strokeStyle = '#ebc66a'; ctx.lineWidth = 5;
+          for (let o = -RUG_H; o < RUG_W + RUG_H; o += 62) {
+            ctx.beginPath(); ctx.moveTo(RUG_X + o, RUG_Y); ctx.lineTo(RUG_X + o + RUG_H, RUG_Y + RUG_H); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(RUG_X + o, RUG_Y + RUG_H); ctx.lineTo(RUG_X + o + RUG_H, RUG_Y); ctx.stroke();
+          }
+          ctx.strokeStyle = '#f7f0da'; ctx.lineWidth = 22; ctx.strokeRect(RUG_X + 26, RUG_Y + 26, RUG_W - 52, RUG_H - 52);
+          ctx.fillStyle = '#f7f0da'; ctx.beginPath(); ctx.ellipse(cx, cy, 82, 122, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#298064'; drawDiamond(ctx, cx, cy, 52, 86);
+          ctx.fillStyle = '#ebc66a'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+        } else if (theme === 'sunset') {
+          ctx.fillStyle = '#fdf3e2'; ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+          ctx.fillStyle = '#d46135'; ctx.fillRect(RUG_X, RUG_Y, RUG_W, 82); ctx.fillRect(RUG_X, RUG_Y + RUG_H - 82, RUG_W, 82);
+          ctx.fillStyle = '#ebb438'; ctx.fillRect(RUG_X, RUG_Y + 82, RUG_W, 22); ctx.fillRect(RUG_X, RUG_Y + RUG_H - 104, RUG_W, 22);
+          ctx.fillStyle = '#257d7d'; ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fdf3e2'; ctx.beginPath(); ctx.arc(cx, cy, 104, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d46135'; ctx.beginPath(); ctx.ellipse(cx, cy + 25, 46, 36, 0, 0, Math.PI * 2); ctx.fill();
+          [[-44, -22, 15, 19, -0.35], [-16, -42, 14, 21, -0.12], [16, -42, 14, 21, 0.12], [44, -22, 15, 19, 0.35]].forEach(([dx, dy, rx, ry, rot]) => {
+            ctx.beginPath(); ctx.ellipse(cx + dx, cy + dy, rx, ry, rot, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.strokeStyle = '#ebb438'; ctx.lineWidth = 8; ctx.strokeRect(RUG_X + 20, RUG_Y + 20, RUG_W - 40, RUG_H - 40);
+        } else if (theme === 'checker') {
+          const sq = 56;
+          for (let y = 0; y < RUG_H; y += sq) {
+            for (let x = 0; x < RUG_W; x += sq) {
+              const odd = (Math.floor(x / sq) + Math.floor(y / sq)) % 2 === 0;
+              ctx.fillStyle = odd ? '#fff7e8' : '#263859';
+              ctx.fillRect(RUG_X + x, RUG_Y + y, sq + 1, sq + 1);
+            }
+          }
+          ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 14; ctx.strokeRect(RUG_X + 18, RUG_Y + 18, RUG_W - 36, RUG_H - 36);
+          ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(cx, cy, 88, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#263859'; ctx.beginPath(); ctx.arc(cx - 28, cy - 18, 12, 0, Math.PI * 2); ctx.arc(cx + 28, cy - 18, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#263859'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy + 4, 42, 0.25, Math.PI - 0.25); ctx.stroke();
+        } else {
+          // 皇室金龍錦緞
+          ctx.fillStyle = '#73141c'; ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+          const goldGrad = ctx.createLinearGradient(RUG_X, RUG_Y, RUG_X + RUG_W, RUG_Y + RUG_H);
+          goldGrad.addColorStop(0, '#ffe07d'); goldGrad.addColorStop(0.5, '#d49a2a'); goldGrad.addColorStop(1, '#ffea9e');
+          ctx.strokeStyle = goldGrad; ctx.lineWidth = 16; ctx.strokeRect(RUG_X + 20, RUG_Y + 20, RUG_W - 40, RUG_H - 40);
+          ctx.lineWidth = 5; ctx.strokeRect(RUG_X + 42, RUG_Y + 42, RUG_W - 84, RUG_H - 84);
+          ctx.strokeStyle = 'rgba(245, 200, 90, 0.28)'; ctx.lineWidth = 4;
+          for (let y = RUG_Y + 80; y < RUG_Y + RUG_H - 60; y += 58) {
+            for (let x = RUG_X + 76; x < RUG_X + RUG_W - 60; x += 68) {
+              ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = goldGrad; ctx.beginPath(); ctx.arc(cx, cy, 108, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#5c0f15'; ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = goldGrad;
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8;
+            ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 58, cy + Math.sin(a) * 58, 13, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#ffe899'; drawDiamond(ctx, cx, cy, 34, 48);
+        }
+
+        // 絨毛纖維質感 + 頂左立體光照
+        const r = seededRandom(seed + 111);
+        for (let y = RUG_Y; y < RUG_Y + RUG_H; y += 5) {
+          ctx.fillStyle = y % 10 === 0 ? 'rgba(255,255,255,0.065)' : 'rgba(0,0,0,0.045)';
+          ctx.fillRect(RUG_X, y, RUG_W, 1.5);
+        }
+        for (let i = 0; i < 720; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.045)';
+          ctx.fillRect(RUG_X + r() * RUG_W, RUG_Y + r() * RUG_H, 3, 2);
+        }
+        const vg = ctx.createRadialGradient(cx - 45, cy - 80, RUG_W * 0.2, cx, cy, RUG_H * 0.72);
+        vg.addColorStop(0, 'rgba(255,255,255,0.12)');
+        vg.addColorStop(1, 'rgba(15,10,5,0.22)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+
+        ctx.restore();
+      }
+
+      function generateWetLayer() {
+        const ctx = wetCtx;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        drawRoundRect(ctx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(20, 42, 60, 0.44)';
+        ctx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+        // 濕潤光澤斜條
+        ctx.fillStyle = 'rgba(210, 245, 255, 0.2)';
+        for (let x = -120; x < W; x += 110) {
+          ctx.beginPath();
+          ctx.moveTo(x, RUG_Y); ctx.lineTo(x + 36, RUG_Y);
+          ctx.lineTo(x - 140, RUG_Y + RUG_H); ctx.lineTo(x - 176, RUG_Y + RUG_H);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function generateDirt(dirtKey, seed) {
+        const dp = DIRT_PRESETS[dirtKey] || DIRT_PRESETS.mud;
+        const r = seededRandom(seed);
+
+        // 中層暗污膜
+        stainCtx.clearRect(0, 0, W, H);
+        stainCtx.save();
+        drawRoundRect(stainCtx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+        stainCtx.clip();
+        stainCtx.fillStyle = dp.stain;
+        stainCtx.globalAlpha = 0.86;
+        stainCtx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+        for (let i = 0; i < 65; i++) {
+          stainCtx.globalAlpha = 0.25 + r() * 0.35;
+          stainCtx.fillStyle = i % 2 === 0 ? dp.base : dp.alt;
+          stainCtx.beginPath();
+          stainCtx.ellipse(RUG_X + r() * RUG_W, RUG_Y + r() * RUG_H, 24 + r() * 58, 16 + r() * 44, r() * Math.PI, 0, Math.PI * 2);
+          stainCtx.fill();
+        }
+        stainCtx.restore();
+
+        // 表層 3D 厚浮雕污漬
+        mudCtx.clearRect(0, 0, W, H);
+        mudCtx.save();
+        drawRoundRect(mudCtx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+        mudCtx.clip();
+        mudCtx.fillStyle = dp.base;
+        mudCtx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+
+        const paintPalette = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
+        for (let i = 0; i < 110; i++) {
+          const ox = RUG_X + r() * RUG_W;
+          const oy = RUG_Y + r() * RUG_H;
+          const rx = 22 + r() * 50;
+          const ry = 14 + r() * 34;
+          const rot = r() * Math.PI;
+          const fill = dirtKey === 'paint' ? paintPalette[i % paintPalette.length] : (i % 3 === 0 ? dp.alt : dp.base);
+
+          // 底部暗影 + 頂部高光凸起感
+          mudCtx.fillStyle = 'rgba(0,0,0,0.28)';
+          mudCtx.beginPath(); mudCtx.ellipse(ox + 4, oy + 5, rx, ry, rot, 0, Math.PI * 2); mudCtx.fill();
+          mudCtx.fillStyle = fill;
+          mudCtx.beginPath(); mudCtx.ellipse(ox, oy, rx, ry, rot, 0, Math.PI * 2); mudCtx.fill();
+          mudCtx.fillStyle = dirtKey === 'choco' ? 'rgba(255,220,190,0.18)' : 'rgba(255,255,255,0.08)';
+          mudCtx.beginPath(); mudCtx.ellipse(ox - rx * 0.2, oy - ry * 0.22, rx * 0.48, ry * 0.35, rot, 0, Math.PI * 2); mudCtx.fill();
+        }
+        // 立體顆粒與雜屑
+        for (let i = 0; i < 230; i++) {
+          const px = RUG_X + r() * RUG_W;
+          const py = RUG_Y + r() * RUG_H;
+          const rad = 2 + r() * 7;
+          mudCtx.fillStyle = i % 3 === 0 ? dp.hi : dp.speck;
+          mudCtx.beginPath(); mudCtx.arc(px, py, rad, 0, Math.PI * 2); mudCtx.fill();
+        }
+        mudCtx.restore();
+
+        foamCtx.clearRect(0, 0, W, H);
+      }
+
+      function drawFringe3D(ctx, cleanFactor) {
+        const count = 32;
+        const stepX = (RUG_W - 22) / (count - 1);
+        const lum = Math.round(115 + cleanFactor * 128);
+        const r = Math.min(250, lum + 6), g = Math.min(242, lum), b = Math.min(220, lum - 16);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < count; i++) {
+          const x = RUG_X + 11 + i * stepX;
+          const sway = Math.sin(i * 1.65) * 2.5;
+          // 投影
+          ctx.strokeStyle = 'rgba(20, 26, 32, 0.28)';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x + 2, RUG_Y + 5); ctx.lineTo(x + sway + 3, RUG_Y - 22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + 2, RUG_Y + RUG_H + 6); ctx.lineTo(x - sway + 3, RUG_Y + RUG_H + 34); ctx.stroke();
+          // 本體毛流
+          ctx.strokeStyle = `rgb(${r},${g},${b})`;
+          ctx.lineWidth = 4.6;
+          ctx.beginPath(); ctx.moveTo(x, RUG_Y + 4); ctx.lineTo(x + sway, RUG_Y - 24); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, RUG_Y + RUG_H + 2); ctx.lineTo(x - sway, RUG_Y + RUG_H + 30); ctx.stroke();
+        }
+      }
+
+      // ============================================================
+      // 7. 模式初始化與道具數值
+      // ============================================================
+      function getSizeCost() { return Math.round(40 * Math.pow(1.65, save.sizeLv - 1)); }
+      function getValueCost() { return Math.round(50 * Math.pow(1.7, save.valueLv - 1)); }
+      function getValueMult() { return 1 + (save.valueLv - 1) * 0.35; }
+      function getBrushRadius() {
+        const base = 32 + (save.sizeLv - 1) * 5.2;
+        const rushBoost = currentMode === 'rush' ? 1.15 : 1;
+        return turboRemaining > 0 ? Math.min(88, base * 1.82) : Math.min(72, base * rushBoost);
+      }
+
+      function spawnTreasures(mode, seed) {
+        const rand = seededRandom(seed + 777);
+        treasures = [];
+        if (mode === 'classic' || mode === 'rush') {
+          treasures.push({
+            x: RUG_X + 100 + rand() * (RUG_W - 200),
+            y: RUG_Y + 120 + rand() * (RUG_H - 240),
+            icon: currentLevel.tr.icon, key: currentLevel.tr.key, bonus: currentLevel.tr.bonus,
+            hits: 0, found: false
+          });
+        } else if (mode === 'treasure') {
+          const picked = [...EXTRA_TREASURES].sort(() => rand() - 0.5).slice(0, 3);
+          for (const item of picked) {
+            let tx = RUG_X + 100, ty = RUG_Y + 120;
+            for (let tries = 0; tries < 25; tries++) {
+              tx = RUG_X + 92 + rand() * (RUG_W - 184);
+              ty = RUG_Y + 110 + rand() * (RUG_H - 220);
+              if (treasures.every((o) => Math.hypot(tx - o.x, ty - o.y) >= 125)) break;
+            }
+            treasures.push({ x: tx, y: ty, icon: item.icon, key: item.key, bonus: item.bonus, hits: 0, found: false });
+          }
+        }
+        timeOrb = mode === 'rush'
+          ? { x: RUG_X + 95 + rand() * (RUG_W - 190), y: RUG_Y + 120 + rand() * (RUG_H - 240), found: false }
+          : null;
+      }
+
+      function setupRug(rugIdx, dirtOverride) {
+        currentRugIdx = rugIdx % LEVELS.length;
+        currentLevel = LEVELS[currentRugIdx];
+        currentDirtKey = dirtOverride || currentLevel.dirt;
+        const seed = (save.levelNum + rugIdx) * 1499 + 17;
+
+        drawCarpetPattern(currentLevel.theme, seed);
+        generateWetLayer();
+        generateDirt(currentDirtKey, seed + 13);
+
+        clearedMask.fill(0);
+        clearedCount = 0;
+        stepProgress = 0;
+        levelWon = false;
+        hasInteracted = false;
+        transition = null;
+        mudAlpha = 1; stainAlpha = 1; foamAlpha = 1; wetAlpha = 1;
+        bonusCollectedCoins = 0;
+        doubleClaimed = false;
+        lastPt = null;
+        particles.length = 0;
+        floatTexts.length = 0;
+        spawnTreasures(currentMode, seed + 33);
+      }
+
+      function startMode(mode) {
+        currentMode = mode;
+        gameActive = true;
+        homeOverlay.classList.remove('show');
+        winOverlay.classList.remove('show');
+        rushOverOverlay.classList.remove('show');
+
+        if (mode === 'classic') {
+          stepOrder = ['scrape', 'foam', 'wash', 'extract'];
+          stepIdx = 0;
+          activeTool = 'scrape';
+          setupRug(save.levelNum - 1);
+        } else if (mode === 'rush') {
+          stepOrder = ['foam', 'wash'];
+          stepIdx = 0;
+          activeTool = 'foam';
+          rushTime = 45;
+          rushStarted = false;
+          rushScore = 0;
+          rushRugsDone = 0;
+          rushCoins = 0;
+          rushCombo = 1;
+          rushComboTimer = 0;
+          rushRevivedOnce = false;
+          setupRug(Math.floor(Math.random() * LEVELS.length));
+        } else if (mode === 'treasure') {
+          stepOrder = ['scrape', 'wash'];
+          stepIdx = 0;
+          activeTool = 'scrape';
+          setupRug(save.levelNum + 1, 'mud');
+        } else {
+          stepOrder = ['scrape', 'foam', 'wash', 'extract'];
+          stepIdx = 0;
+          activeTool = 'scrape';
+          setupRug(0, 'mud');
+        }
+        updateUI();
+      }
+
+      // ============================================================
+      // 8. 2.5D 立體浮雕擦除與打泡核心算法
+      // ============================================================
+      function getFoamColors() {
+        const active = skinTrialRemaining > 0 ? FOAM_SKINS[3] : (FOAM_SKINS.find((s) => s.id === save.activeSkin) || FOAM_SKINS[0]);
+        if (active.id === 'rainbow') {
+          rainbowHue = (rainbowHue + 5.5) % 360;
+          return {
+            core: `hsla(${rainbowHue}, 95%, 94%, 0.96)`,
+            mid: `hsla(${(rainbowHue + 28) % 360}, 92%, 78%, 0.88)`,
+            shade: `hsla(${(rainbowHue + 180) % 360}, 60%, 42%, 0.34)`,
+            particle: `hsl(${rainbowHue}, 92%, 74%)`
+          };
+        }
+        return { core: active.core, mid: active.mid, shade: active.shade, particle: active.mid };
+      }
+
+      function markGrid(cx, cy, rx, ry) {
+        const minC = Math.max(0, Math.floor(((cx - rx - RUG_X) / RUG_W) * COLS));
+        const maxC = Math.min(COLS - 1, Math.floor(((cx + rx - RUG_X) / RUG_W) * COLS));
+        const minR = Math.max(0, Math.floor(((cy - ry - RUG_Y) / RUG_H) * ROWS));
+        const maxR = Math.min(ROWS - 1, Math.floor(((cy + ry - RUG_Y) / RUG_H) * ROWS));
+        const invRx2 = 1 / (rx * rx);
+        const invRy2 = 1 / (ry * ry);
+
+        for (let row = minR; row <= maxR; row++) {
+          const py = RUG_Y + ((row + 0.5) / ROWS) * RUG_H;
+          const dy = py - cy;
+          const dy2 = dy * dy * invRy2;
+          if (dy2 > 1) continue;
+          const off = row * COLS;
+          for (let col = minC; col <= maxC; col++) {
+            const idx = off + col;
+            if (clearedMask[idx] === 1) continue;
+            const px = RUG_X + ((col + 0.5) / COLS) * RUG_W;
+            const dx = px - cx;
+            if (dx * dx * invRx2 + dy2 <= 1) {
+              clearedMask[idx] = 1;
+              clearedCount++;
+            }
+          }
+        }
+      }
+
+      function carveReliefEllipse(ctx, x, y, rx, ry, rimDark, rimLight) {
+        ctx.save();
+        drawRoundRect(ctx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+        ctx.clip();
+
+        // 2.5D 立體切口陰影牆 (右下厚壁暗影)
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.strokeStyle = rimDark;
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.ellipse(x + 2, y + 3, rx + 2, ry + 2, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // 2.5D 立體高光唇緣 (左上受光)
+        ctx.strokeStyle = rimLight;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(x - 1.5, y - 2, rx + 2, ry + 2, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // 挖空中央
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000';
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function checkTreasuresAt(x, y, R) {
+        const dp = activeTool;
+        if (dp === 'foam') return;
+        for (const tr of treasures) {
+          if (tr.found) continue;
+          const d = Math.hypot(x - tr.x, y - tr.y);
+          if (d < R + 18) {
+            tr.hits++;
+            const needed = currentMode === 'treasure' ? 4 : 2;
+            if (tr.hits >= needed && (currentMode !== 'classic' || activeTool === 'wash')) {
+              tr.found = true;
+              const bonus = Math.round(tr.bonus * getValueMult());
+              bonusCollectedCoins += bonus;
+              if (currentMode === 'rush') {
+                rushCoins += bonus;
+                rushScore += 180;
+              } else {
+                save.coins += bonus;
+                persistSave();
+              }
+              playTreasureChime();
+              triggerVibe(25);
+              spawnFloat(tr.x, tr.y - 16, t('toastTreasure', { icon: tr.icon, name: t(tr.key), bonus }), '#ffe26b');
+              for (let i = 0; i < 16; i++) {
+                const a = (Math.PI * 2 * i) / 16;
+                particles.push({
+                  x: tr.x, y: tr.y, vx: Math.cos(a) * (80 + Math.random() * 100), vy: Math.sin(a) * (80 + Math.random() * 100),
+                  size: 6, color: '#ffe26b', life: 0.65, maxLife: 0.65, kind: 'spark'
+                });
+              }
+              if (currentMode === 'treasure' && treasures.every((o) => o.found)) {
+                showToast(t('toastAllTreasures'), 2600);
+              }
+              updateUI();
+            }
+          }
+        }
+        if (timeOrb && !timeOrb.found && activeTool === 'wash') {
+          if (Math.hypot(x - timeOrb.x, y - timeOrb.y) < R + 18) {
+            timeOrb.found = true;
+            rushTime += 5;
+            rushScore += 120;
+            playTreasureChime();
+            triggerVibe(22);
+            spawnFloat(timeOrb.x, timeOrb.y - 12, t('toastTimeOrb', { s: 5 }), '#66f3ff');
+          }
+        }
+      }
+
+      function stampBrush(x, y) {
+        const R = getBrushRadius();
+        const isTurbo = turboRemaining > 0;
+        const dp = DIRT_PRESETS[currentDirtKey] || DIRT_PRESETS.mud;
+
+        if (activeTool === 'scrape') {
+          const rx = R * 1.32, ry = R * 0.72;
+          carveReliefEllipse(mudCtx, x, y, rx, ry, 'rgba(15,8,3,0.58)', 'rgba(205,175,135,0.4)');
+          mudWaveEnergy = Math.min(1, mudWaveEnergy + 0.35);
+          if (currentMode === 'classic' || currentMode === 'treasure') markGrid(x, y, rx * 0.94, ry * 0.94);
+          checkTreasuresAt(x, y, R);
+
+          if (Math.random() < 0.75) {
+            particles.push({
+              x: x + (Math.random() - 0.5) * rx * 1.4, y: y + (Math.random() - 0.5) * ry * 0.6,
+              vx: (Math.random() - 0.5) * 95, vy: 45 + Math.random() * 110,
+              size: 4.5 + Math.random() * 6, color: isTurbo ? '#ffe26b' : (Math.random() > 0.5 ? dp.base : dp.alt),
+              life: 0.45 + Math.random() * 0.25, maxLife: 0.7, kind: 'mud'
+            });
+          }
+        } else if (activeTool === 'foam') {
+          const fc = getFoamColors();
+          foamCtx.save();
+          drawRoundRect(foamCtx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+          foamCtx.clip();
+
+          // 3D 泡沫底部環境陰影
+          foamCtx.fillStyle = fc.shade;
+          foamCtx.beginPath(); foamCtx.arc(x + 4, y + 6, R * 1.02, 0, Math.PI * 2); foamCtx.fill();
+
+          // 蓬鬆奶油泡沫穹頂
+          const fg = foamCtx.createRadialGradient(x - R * 0.22, y - R * 0.24, R * 0.12, x, y, R * 1.04);
+          fg.addColorStop(0, fc.core);
+          fg.addColorStop(0.76, fc.mid);
+          fg.addColorStop(1, 'rgba(255,255,255,0)');
+          foamCtx.fillStyle = fg;
+          foamCtx.beginPath(); foamCtx.arc(x, y, R * 1.04, 0, Math.PI * 2); foamCtx.fill();
+
+          // 頂左高光亮斑 + 小立體泡泡
+          foamCtx.fillStyle = 'rgba(255,255,255,0.62)';
+          foamCtx.beginPath(); foamCtx.ellipse(x - R * 0.28, y - R * 0.28, R * 0.22, R * 0.13, -0.5, 0, Math.PI * 2); foamCtx.fill();
+          for (let i = 0; i < 3; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const d = Math.random() * R * 0.72;
+            const br = 4 + Math.random() * 8;
+            foamCtx.fillStyle = fc.core;
+            foamCtx.beginPath(); foamCtx.arc(x + Math.cos(ang) * d, y + Math.sin(ang) * d, br, 0, Math.PI * 2); foamCtx.fill();
+            foamCtx.strokeStyle = 'rgba(255,255,255,0.8)'; foamCtx.lineWidth = 1.2; foamCtx.stroke();
+          }
+          foamCtx.restore();
+
+          if (currentMode === 'rush') {
+            carveReliefEllipse(mudCtx, x, y, R * 0.9, R * 0.9, 'rgba(0,0,0,0.3)', 'rgba(255,255,255,0.2)');
+          }
+          if (currentMode === 'classic' || currentMode === 'rush') markGrid(x, y, R * 0.95, R * 0.95);
+
+          if (Math.random() < 0.65) {
+            particles.push({
+              x: x + (Math.random() - 0.5) * R * 1.3, y: y + (Math.random() - 0.5) * R,
+              vx: (Math.random() - 0.5) * 42, vy: -32 - Math.random() * 55,
+              size: 5 + Math.random() * 8, color: fc.particle,
+              life: 0.5 + Math.random() * 0.3, maxLife: 0.8, kind: 'bubble'
+            });
+          }
+        } else if (activeTool === 'wash') {
+          carveReliefEllipse(foamCtx, x, y, R, R, 'rgba(70,130,170,0.45)', 'rgba(255,255,255,0.75)');
+          carveReliefEllipse(stainCtx, x, y, R * 0.98, R * 0.98, 'rgba(15,15,15,0.3)', 'rgba(255,255,255,0.12)');
+          if (currentMode !== 'classic') {
+            carveReliefEllipse(mudCtx, x, y, R * 0.95, R * 0.95, 'rgba(15,8,3,0.4)', 'rgba(255,255,255,0.2)');
+          }
+          if (currentMode === 'rush') {
+            // 極速模式直接連濕膜一起沖亮！
+            carveReliefEllipse(wetCtx, x, y, R, R, 'rgba(0,0,0,0)', 'rgba(255,255,255,0.1)');
+          }
+          if (currentMode === 'classic' || currentMode === 'rush' || currentMode === 'treasure') {
+            markGrid(x, y, R * 0.93, R * 0.93);
+          }
+          checkTreasuresAt(x, y, R);
+
+          if (Math.random() < 0.86) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 80 + Math.random() * 145;
+            particles.push({
+              x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              size: 3 + Math.random() * 4.5,
+              color: isTurbo ? (Math.random() > 0.4 ? '#ffe26b' : '#55eeff') : (Math.random() > 0.3 ? '#80eaff' : '#ffffff'),
+              life: 0.25 + Math.random() * 0.2, maxLife: 0.45, kind: 'water'
+            });
+          }
+        } else {
+          // 吸水扒：吸乾暗沉濕膜，露出超亮乾燥絨毛！
+          const rx = R * 1.38, ry = R * 0.72;
+          carveReliefEllipse(wetCtx, x, y, rx, ry, 'rgba(20,55,85,0.25)', 'rgba(255,255,255,0.45)');
+          if (currentMode === 'classic') markGrid(x, y, rx * 0.95, ry * 0.95);
+
+          if (Math.random() < 0.65) {
+            particles.push({
+              x: x + (Math.random() - 0.5) * rx, y: y + (Math.random() - 0.5) * 14,
+              vx: 25 + Math.random() * 40, vy: -35 - Math.random() * 55,
+              size: 3.5 + Math.random() * 3.5, color: Math.random() > 0.35 ? '#fff8d6' : '#a8efff',
+              life: 0.42, maxLife: 0.42, kind: 'spark'
+            });
+          }
+        }
+      }
+
+      function paintStroke(x0, y0, x1, y1) {
+        const dx = x1 - x0, dy = y1 - y0;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1) {
+          moveVec.x = moveVec.x * 0.7 + (dx / dist) * 0.3;
+          moveVec.y = moveVec.y * 0.7 + (dy / dist) * 0.3;
+        }
+        moveSpeed = dist;
+
+        if (currentMode === 'rush' && dist > 3) {
+          rushComboTimer = 1.65;
+          rushScore += Math.round(dist * 0.08 * rushCombo);
+        }
+
+        const stepSize = Math.max(9, getBrushRadius() * 0.34);
+        const steps = Math.min(18, Math.max(1, Math.ceil(dist / stepSize)));
+        for (let i = 1; i <= steps; i++) {
+          const tt = i / steps;
+          stampBrush(x0 + dx * tt, y0 + dy * tt);
+        }
+
+        stepProgress = clearedCount / TOTAL_CELLS;
+        checkStepDone();
+        updateProgressUI();
+      }
+
+      function getStepThreshold() {
+        const turboBonus = turboRemaining > 0 ? 0.03 : 0;
+        if (currentMode === 'rush') return (activeTool === 'foam' ? 0.80 : 0.87) - turboBonus;
+        if (currentMode === 'treasure') return 0.90 - turboBonus;
+        if (activeTool === 'extract') return 0.91 - turboBonus;
+        if (activeTool === 'wash') return 0.91 - turboBonus;
+        return 0.88 - turboBonus;
+      }
+
+      function checkStepDone() {
+        if (transition || levelWon || currentMode === 'sandbox') return;
+        const th = getStepThreshold();
+        if (stepProgress >= th) {
+          if (currentMode === 'treasure') {
+            startTransition('win_treasure');
+          } else if (stepIdx < stepOrder.length - 1) {
+            startTransition('next_step');
+          } else {
+            startTransition('win_stage');
+          }
+        }
+      }
+
+      function startTransition(kind) {
+        transition = { kind, fromTool: activeTool, elapsed: 0, duration: kind === 'next_step' ? 0.42 : 0.54 };
+        lastPt = null;
+        updateScrubSound(false, 0);
+
+        if (kind === 'next_step') {
+          const nextTool = stepOrder[stepIdx + 1];
+          if (nextTool === 'foam') {
+            playStepDone(); triggerVibe(20);
+            showToast(t('toastStepToFoam'));
+          } else if (nextTool === 'wash') {
+            // 補滿立體泡沫以展現爆款沖洗爽感
+            const fc = getFoamColors();
+            foamCtx.save();
+            drawRoundRect(foamCtx, RUG_X, RUG_Y, RUG_W, RUG_H, RUG_R);
+            foamCtx.clip();
+            foamCtx.fillStyle = fc.core;
+            foamCtx.fillRect(RUG_X, RUG_Y, RUG_W, RUG_H);
+            foamCtx.fillStyle = fc.mid;
+            for (let i = 0; i < 42; i++) {
+              foamCtx.beginPath();
+              foamCtx.arc(RUG_X + Math.random() * RUG_W, RUG_Y + Math.random() * RUG_H, 18 + Math.random() * 28, 0, Math.PI * 2);
+              foamCtx.fill();
+            }
+            foamCtx.restore();
+            playStepDone(); triggerVibe(20);
+            showToast(t('toastStepToWash'));
+          } else if (nextTool === 'extract') {
+            playStepDone(); triggerVibe(20);
+            showToast(t('toastStepToExtract'));
+          }
+          for (let i = 0; i < 20; i++) {
+            particles.push({
+              x: RUG_X + Math.random() * RUG_W, y: RUG_Y + Math.random() * RUG_H,
+              vx: (Math.random() - 0.5) * 90, vy: -45 - Math.random() * 75,
+              size: 6 + Math.random() * 6, color: '#fff', life: 0.6, maxLife: 0.6, kind: 'bubble'
+            });
+          }
+        } else {
+          playWinChime(); triggerVibe(35);
+          spawnConfetti();
+        }
+      }
+
+      function finishTransition() {
+        const { kind, fromTool } = transition;
+        transition = null;
+
+        if (kind === 'next_step') {
+          if (fromTool === 'scrape') { mudCtx.clearRect(0, 0, W, H); mudAlpha = 1; }
+          if (fromTool === 'wash') { foamCtx.clearRect(0, 0, W, H); stainCtx.clearRect(0, 0, W, H); foamAlpha = 1; stainAlpha = 1; }
+          stepIdx++;
+          activeTool = stepOrder[stepIdx];
+          clearedMask.fill(0);
+          clearedCount = 0;
+          stepProgress = 0;
+          hasInteracted = false;
+          updateUI();
+        } else if (currentMode === 'rush') {
+          rushRugsDone++;
+          rushTime += 10;
+          rushScore += 400 * rushCombo;
+          const earned = Math.round(45 * getValueMult());
+          rushCoins += earned;
+          rushCombo = Math.min(5, rushCombo + 1);
+          rushComboTimer = 3.0;
+          showToast(t('toastRushCleared', { s: 10 }));
+          stepIdx = 0;
+          activeTool = 'foam';
+          setupRug((currentRugIdx + 1) % LEVELS.length);
+          updateUI();
+        } else {
+          mudCtx.clearRect(0, 0, W, H);
+          foamCtx.clearRect(0, 0, W, H);
+          stainCtx.clearRect(0, 0, W, H);
+          wetCtx.clearRect(0, 0, W, H);
+          mudAlpha = foamAlpha = stainAlpha = wetAlpha = 1;
+          stepProgress = 1;
+          levelWon = true;
+          openWinModal(kind === 'win_treasure');
+        }
+      }
+
+      function openWinModal(perfectWash = true) {
+        const foundCount = treasures.filter((o) => o.found).length;
+        lastWinBase = Math.round((currentMode === 'treasure' ? 70 : currentLevel.baseReward) * getValueMult());
+        lastWinBonus = bonusCollectedCoins;
+        lastWinPerfect = (currentMode === 'treasure' && perfectWash) ? Math.round(80 * getValueMult()) : 0;
+
+        save.coins += lastWinBase + lastWinPerfect;
+        persistSave();
+
+        winEmoji.textContent = currentMode === 'treasure' ? '🏺✨👑' : '✨🧼✨';
+        winTitle.textContent = t('winTitle');
+        if (currentMode === 'treasure') {
+          winSub.textContent = t('winSubTreasure', { found: foundCount, rug: t('rug_' + currentLevel.theme) });
+        } else {
+          winSub.textContent = t('winSubClassic', { order: t('order_' + currentLevel.theme), grade: 'S+' });
+        }
+
+        const total = lastWinBase + lastWinBonus + lastWinPerfect;
+        winSummary.innerHTML = `
+          <div class="reward-line"><span>${t('lineBase')}</span><span>+${lastWinBase}</span></div>
+          <div class="reward-line"><span>${t('lineTreasure')}</span><span>+${lastWinBonus}</span></div>
+          ${lastWinPerfect > 0 ? `<div class="reward-line"><span>${t('linePerfect')}</span><span>+${lastWinPerfect}</span></div>` : ''}
+          <div class="reward-line reward-total"><span>${t('lineTotal')}</span><span>+${total}</span></div>
+        `;
+        doubleClaimed = false;
+        winAdBtn.disabled = false;
+        winAdBtn.textContent = t('adDoubleBtn');
+        winNextBtn.textContent = t('nextOrderBtn');
+        winHomeBtn.textContent = t('homeBtnText');
+
+        updateUI();
+        winOverlay.classList.add('show');
+      }
+
+      function openRushOver() {
+        levelWon = true;
+        updateScrubSound(false, 0);
+        save.coins += rushCoins;
+        if (rushScore > save.rushBest) save.rushBest = rushScore;
+        persistSave();
+
+        rushOverTitle.textContent = t('rushOverTitle');
+        rushOverSub.textContent = t('rushOverSub', { rugs: rushRugsDone, best: save.rushBest });
+        rushSummary.innerHTML = `
+          <div class="reward-line"><span>${t('rushScoreLine')}</span><span>${rushScore}</span></div>
+          <div class="reward-line reward-total"><span>${t('rushCoinsLine')}</span><span>+${rushCoins}</span></div>
+        `;
+        rushReviveBtn.style.display = rushRevivedOnce ? 'none' : 'block';
+        rushReviveBtn.textContent = t('rushReviveBtn');
+        rushRetryBtn.textContent = t('rushRetryBtn');
+        rushHomeBtn.textContent = t('homeBtnText');
+
+        updateUI();
+        rushOverOverlay.classList.add('show');
+      }
+
+      function spawnConfetti() {
+        const cols = ['#ffe26b', '#ff6b6b', '#4ce0cf', '#5c7cfa', '#ffa94d', '#ffffff'];
+        for (let i = 0; i < 82; i++) {
+          const left = i % 2 === 0;
+          particles.push({
+            x: left ? 22 : W - 22, y: H * 0.42 + (Math.random() - 0.5) * 100,
+            vx: (left ? 1 : -1) * (135 + Math.random() * 235), vy: -260 - Math.random() * 220,
+            size: 8 + Math.random() * 6, color: cols[i % cols.length],
+            rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 10,
+            life: 1.9 + Math.random() * 0.8, maxLife: 2.7, kind: 'confetti'
+          });
+        }
+      }
+
+      // ============================================================
+      // 9. 統一激勵廣告入口（微信 / 抖音小遊戲 SDK 替換點）
+      // ============================================================
+      function showRewardedAd(placeKey, onSuccess) {
+        if (adPlaying) return;
+        adPlaying = true;
+        adPlacementKey = placeKey;
+        updateScrubSound(false, 0);
+
+        adModalTitle.textContent = t('adTitle');
+        adPlacementLabel.textContent = t(placeKey);
+        adNote.textContent = t('adNote');
+        adBarFill.style.width = '0%';
+        adCountdownText.textContent = t('adCountdown', { s: '2.0' });
+        adOverlay.classList.add('show');
+
+        const dur = 2000;
+        const t0 = performance.now();
+        function tick(now) {
+          const el = now - t0;
+          const p = Math.min(1, el / dur);
+          adBarFill.style.width = `${Math.round(p * 100)}%`;
+          adCountdownText.textContent = t('adCountdown', { s: Math.max(0, (dur - el) / 1000).toFixed(1) });
+          if (p < 1) requestAnimationFrame(tick);
+          else {
+            adOverlay.classList.remove('show');
+            adPlaying = false;
+            playTreasureChime();
+            if (typeof onSuccess === 'function') onSuccess();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ============================================================
+      // 10. UI 全動態多語言渲染
+      // ============================================================
+      function setLanguage(code) {
+        if (!I18N[code]) return;
+        save.lang = code;
+        persistSave();
+        document.documentElement.lang = code;
+        document.title = t('docTitle');
+        renderStaticHubTexts();
+        updateUI();
+        renderLangUI();
+        renderSkinUI();
+        if (winOverlay.classList.contains('show')) {
+          openWinModalCopyOnly();
+        }
+        if (rushOverOverlay.classList.contains('show')) {
+          rushOverTitle.textContent = t('rushOverTitle');
+          rushOverSub.textContent = t('rushOverSub', { rugs: rushRugsDone, best: save.rushBest });
+          rushReviveBtn.textContent = t('rushReviveBtn');
+          rushRetryBtn.textContent = t('rushRetryBtn');
+          rushHomeBtn.textContent = t('homeBtnText');
+        }
+        showToast(t('toastLangSaved'), 1500);
+      }
+
+      function openWinModalCopyOnly() {
+        const foundCount = treasures.filter((o) => o.found).length;
+        winTitle.textContent = t('winTitle');
+        winSub.textContent = currentMode === 'treasure'
+          ? t('winSubTreasure', { found: foundCount, rug: t('rug_' + currentLevel.theme) })
+          : t('winSubClassic', { order: t('order_' + currentLevel.theme), grade: 'S+' });
+        const total = lastWinBase + lastWinBonus + lastWinPerfect;
+        winSummary.innerHTML = `
+          <div class="reward-line"><span>${t('lineBase')}</span><span>+${lastWinBase}</span></div>
+          <div class="reward-line"><span>${t('lineTreasure')}</span><span>+${lastWinBonus}</span></div>
+          ${lastWinPerfect > 0 ? `<div class="reward-line"><span>${t('linePerfect')}</span><span>+${lastWinPerfect}</span></div>` : ''}
+          <div class="reward-line reward-total"><span>${t('lineTotal')}</span><span>+${total}</span></div>
+        `;
+        if (!doubleClaimed) winAdBtn.textContent = t('adDoubleBtn');
+        winNextBtn.textContent = t('nextOrderBtn');
+        winHomeBtn.textContent = t('homeBtnText');
+      }
+
+      function renderStaticHubTexts() {
+        document.getElementById('hubTitle').textContent = t('hubTitle');
+        document.getElementById('hubSub').textContent = t('hubSub');
+        document.getElementById('mClassicName').textContent = t('mClassicName');
+        document.getElementById('mClassicDesc').textContent = t('mClassicDesc');
+        document.getElementById('mClassicTag').textContent = t('mClassicTag', { n: save.levelNum });
+        document.getElementById('mRushName').textContent = t('mRushName');
+        document.getElementById('mRushDesc').textContent = t('mRushDesc');
+        document.getElementById('mRushTag').textContent = t('mRushTag', { n: save.rushBest });
+        document.getElementById('mTreasureName').textContent = t('mTreasureName');
+        document.getElementById('mTreasureDesc').textContent = t('mTreasureDesc');
+        document.getElementById('mTreasureTag').textContent = t('mTreasureTag');
+        document.getElementById('mSandboxName').textContent = t('mSandboxName');
+        document.getElementById('mSandboxDesc').textContent = t('mSandboxDesc');
+        document.getElementById('mSandboxTag').textContent = t('mSandboxTag');
+        resumeGameBtn.textContent = t('resumeGame');
+        resumeGameBtn.style.display = gameActive ? 'block' : 'none';
+        hubCoins.textContent = save.coins;
+      }
+
+      function renderLangUI() {
+        const cur = LANG_OPTIONS.find((l) => l.code === save.lang) || LANG_OPTIONS[0];
+        langCode.textContent = cur.short;
+
+        hubLangRow.innerHTML = '';
+        LANG_OPTIONS.forEach((opt) => {
+          const b = document.createElement('button');
+          b.className = 'lang-pill' + (opt.code === save.lang ? ' active' : '');
+          b.textContent = opt.label;
+          b.addEventListener('click', () => { playClick(); setLanguage(opt.code); });
+          hubLangRow.appendChild(b);
+        });
+
+        langModalTitle.textContent = t('langModalTitle');
+        langModalSub.textContent = t('langModalSub');
+        langCloseBtn.textContent = t('closeBtn');
+        langList.innerHTML = '';
+        LANG_OPTIONS.forEach((opt) => {
+          const b = document.createElement('button');
+          b.className = 'lang-choice' + (opt.code === save.lang ? ' active' : '');
+          b.innerHTML = `<span>${opt.label}</span><span>${opt.code === save.lang ? '✓' : ''}</span>`;
+          b.addEventListener('click', () => {
+            playClick();
+            setLanguage(opt.code);
+            langOverlay.classList.remove('show');
+          });
+          langList.appendChild(b);
+        });
+      }
+
+      function renderSkinUI() {
+        skinModalTitle.textContent = t('skinModalTitle');
+        skinModalSub.textContent = t('skinModalSub');
+        skinCloseBtn.textContent = t('closeBtn');
+        skinGrid.innerHTML = '';
+        FOAM_SKINS.forEach((sk) => {
+          const owned = save.unlockedSkins.includes(sk.id);
+          const active = (sk.id === 'rainbow' && skinTrialRemaining > 0) || (skinTrialRemaining <= 0 && save.activeSkin === sk.id);
+          const card = document.createElement('button');
+          card.className = 'skin-card' + (active ? ' selected' : '');
+          let badge = '';
+          if (active) badge = t('skinEquip');
+          else if (owned) badge = t('skinFree');
+          else if (sk.adTrial) badge = `${t('skinBuy', { n: sk.cost })} / ${t('skinTryAd')}`;
+          else badge = t('skinBuy', { n: sk.cost });
+          card.innerHTML = `
+            <div class="swatch" style="background:${sk.sw}"></div>
+            <div style="font-size:12.5px;font-weight:900;">${t('skin_' + sk.id)}</div>
+            <div style="font-size:10px;font-weight:800;color:${active ? '#5b38b5' : '#6c6258'};">${badge}</div>
+          `;
+          card.addEventListener('click', () => {
+            playClick();
+            if (owned) {
+              save.activeSkin = sk.id;
+              skinTrialRemaining = 0;
+              persistSave();
+              showToast(t('toastSkinOn', { name: t('skin_' + sk.id) }));
+              renderSkinUI(); updateUI();
+            } else if (save.coins >= sk.cost) {
+              save.coins -= sk.cost;
+              save.unlockedSkins.push(sk.id);
+              save.activeSkin = sk.id;
+              skinTrialRemaining = 0;
+              persistSave();
+              playStepDone();
+              showToast(t('toastSkinOn', { name: t('skin_' + sk.id) }));
+              renderSkinUI(); updateUI();
+            } else if (sk.adTrial) {
+              skinOverlay.classList.remove('show');
+              showRewardedAd('adPlaceSkin', () => {
+                skinTrialRemaining = 60;
+                showToast(t('toastSkinTrial'));
+                updateUI();
+              });
+            } else {
+              showToast(t('toastNoCoins', { n: sk.cost - save.coins }));
+            }
+          });
+          skinGrid.appendChild(card);
+        });
+      }
+
+      function renderStatusBar() {
+        stepsRow.innerHTML = '';
+        sandboxBar.innerHTML = '';
+
+        if (currentMode === 'sandbox') {
+          stepsRow.style.display = 'none';
+          sandboxBar.style.display = 'flex';
+          progressTurboRow.style.display = 'flex';
+
+          // 潑髒預設按鈕
+          Object.keys(DIRT_PRESETS).forEach((dk) => {
+            const b = document.createElement('button');
+            b.className = 'mini-chip mess' + (currentDirtKey === dk ? ' active' : '');
+            b.textContent = `💧 ${t('dirt_' + dk)}`;
+            b.addEventListener('click', () => {
+              playClick();
+              setupRug(currentRugIdx, dk);
+              showToast(t('toastMess', { dirt: t('dirt_' + dk) }));
+              updateUI();
+            });
+            sandboxBar.appendChild(b);
+          });
+          // 地毯花紋快切
+          LEVELS.forEach((lv, i) => {
+            const b = document.createElement('button');
+            b.className = 'mini-chip' + (currentRugIdx === i ? ' active' : '');
+            b.textContent = t('rug_' + lv.theme);
+            b.addEventListener('click', () => {
+              playClick();
+              setupRug(i, currentDirtKey);
+              updateUI();
+            });
+            sandboxBar.appendChild(b);
+          });
+        } else if (currentMode === 'rush') {
+          stepsRow.style.display = 'flex';
+          sandboxBar.style.display = 'none';
+          progressTurboRow.style.display = 'flex';
+
+          const rb = document.createElement('div');
+          rb.className = 'rush-badges';
+          rb.innerHTML = `
+            <span class="rush-chip${rushTime <= 10 ? ' danger' : ''}">⏱ ${Math.ceil(rushTime)}s</span>
+            <span class="rush-chip combo-chip">🔥 x${rushCombo}</span>
+            <span class="rush-chip" style="margin-left:auto;background:#1e6b62;">★ ${rushScore}</span>
+          `;
+          stepsRow.appendChild(rb);
+        } else if (currentMode === 'treasure') {
+          stepsRow.style.display = 'flex';
+          sandboxBar.style.display = 'none';
+          progressTurboRow.style.display = 'flex';
+
+          const found = treasures.filter((o) => o.found).length;
+          const b1 = document.createElement('div');
+          b1.className = 'step-chip active';
+          b1.textContent = t('treasureTitle', { found });
+          stepsRow.appendChild(b1);
+        } else {
+          stepsRow.style.display = 'flex';
+          sandboxBar.style.display = 'none';
+          progressTurboRow.style.display = 'flex';
+
+          const labels = { scrape: 'chipScrape', foam: 'chipFoam', wash: 'chipWash', extract: 'chipExtract' };
+          stepOrder.forEach((tk, i) => {
+            const c = document.createElement('div');
+            c.className = 'step-chip' + (i === stepIdx && !levelWon ? ' active' : (i < stepIdx || levelWon ? ' done' : ''));
+            c.textContent = t(labels[tk]);
+            stepsRow.appendChild(c);
+          });
+        }
+      }
+
+      function updateProgressUI() {
+        if (currentMode === 'sandbox') {
+          stepTitle.textContent = t('sandboxTitle');
+          progressText.textContent = '∞';
+          progressFill.style.width = '100%';
+          progressFill.className = `progress-fill tool-${activeTool}`;
+          return;
+        }
+        const th = getStepThreshold();
+        const pct = levelWon ? 100 : Math.min(100, Math.round((stepProgress / th) * 100));
+        const keyMap = {
+          scrape: 'stepScrapeTitle',
+          foam: currentMode === 'rush' ? 'rushFoamTitle' : 'stepFoamTitle',
+          wash: currentMode === 'rush' ? 'rushWashTitle' : 'stepWashTitle',
+          extract: 'stepExtractTitle'
+        };
+        stepTitle.textContent = currentMode === 'treasure'
+          ? t('treasureTitle', { found: treasures.filter((o) => o.found).length })
+          : t(keyMap[activeTool]);
+        progressText.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+        progressFill.className = `progress-fill tool-${activeTool}`;
+      }
+
+      function updateUI() {
+        const rugName = t('rug_' + currentLevel.theme);
+        if (currentMode === 'classic') levelLabel.textContent = t('levelLabel', { n: save.levelNum, rug: rugName });
+        else if (currentMode === 'rush') levelLabel.textContent = t('rushLabel', { rug: rugName });
+        else if (currentMode === 'treasure') levelLabel.textContent = t('treasureLabel', { rug: rugName });
+        else levelLabel.textContent = t('sandboxLabel', { rug: rugName });
+
+        coinCount.textContent = save.coins;
+        hubCoins.textContent = save.coins;
+        soundBtn.textContent = save.soundOn ? '🔊' : '🔇';
+        soundBtn.classList.toggle('muted', !save.soundOn);
+        vibeBtn.classList.toggle('muted', !save.vibeOn);
+
+        // 工具按鈕文字與解鎖狀態
+        document.getElementById('toolName-scrape').textContent = t('toolScrape');
+        document.getElementById('toolName-foam').textContent = t('toolFoam');
+        document.getElementById('toolName-wash').textContent = t('toolWash');
+        document.getElementById('toolName-extract').textContent = t('toolExtract');
+
+        ['scrape', 'foam', 'wash', 'extract'].forEach((tk) => {
+          const btn = toolBtns[tk];
+          const unlocked = currentMode === 'sandbox'
+            || (currentMode === 'treasure' && (tk === 'scrape' || tk === 'wash'))
+            || (currentMode === 'classic' && stepOrder.indexOf(tk) <= stepIdx)
+            || (currentMode === 'rush' && (tk === 'foam' || tk === 'wash') && stepOrder.indexOf(tk) <= stepIdx);
+          const done = currentMode === 'classic' && (stepOrder.indexOf(tk) < stepIdx || levelWon);
+          btn.classList.toggle('active', activeTool === tk && !levelWon);
+          btn.classList.toggle('locked', !unlocked && !levelWon);
+          btn.classList.toggle('done', done);
+        });
+
+        // 升級按鈕
+        const sCost = getSizeCost(), vCost = getValueCost();
+        upSizeTitle.textContent = t('upSize');
+        upSizeMeta.textContent = save.sizeLv >= 8 ? `Lv.8 · ${t('upMax')}` : `Lv.${save.sizeLv} · 🪙${sCost}`;
+        upSizeBtn.classList.toggle('poor', save.sizeLv < 8 && save.coins < sCost);
+
+        upValueTitle.textContent = t('upValue');
+        upValueMeta.textContent = save.valueLv >= 8 ? `x${getValueMult().toFixed(2)}` : `x${getValueMult().toFixed(1)} · 🪙${vCost}`;
+        upValueBtn.classList.toggle('poor', save.valueLv < 8 && save.coins < vCost);
+
+        const activeSk = skinTrialRemaining > 0 ? FOAM_SKINS[3] : (FOAM_SKINS.find((s) => s.id === save.activeSkin) || FOAM_SKINS[0]);
+        skinTitle.textContent = t('skinTitle');
+        skinMeta.textContent = skinTrialRemaining > 0 ? `🌈 ${Math.ceil(skinTrialRemaining)}s` : `${activeSk.icon} ${t('skin_' + activeSk.id)}`;
+
+        // 提示泡泡
+        const hintMap = {
+          scrape: 'hintScrape', foam: 'hintFoam', wash: 'hintWash', extract: 'hintExtract'
+        };
+        if (currentMode === 'rush' && !rushStarted) hintBadge.textContent = t('hintRush');
+        else if (currentMode === 'treasure' && !hasInteracted) hintBadge.textContent = t('hintTreasure');
+        else if (currentMode === 'sandbox' && !hasInteracted) hintBadge.textContent = t('hintSandbox');
+        else hintBadge.textContent = t(hintMap[activeTool]);
+        hintBadge.style.display = (hasInteracted || levelWon || !gameActive) ? 'none' : 'block';
+
+        // 尋寶即時領獎浮動鈕
+        const foundCount = treasures.filter((o) => o.found).length;
+        if (currentMode === 'treasure' && foundCount === 3 && !levelWon && !transition) {
+          claimBtn.textContent = t('claimBtn', { found: foundCount });
+          claimBtn.classList.add('show');
+        } else {
+          claimBtn.classList.remove('show');
+        }
+
+        // 渦輪鈕
+        canvasWrap.classList.toggle('turbo-on', turboRemaining > 0);
+        if (turboRemaining > 0) {
+          turboBtn.classList.add('active');
+          turboBtn.textContent = t('turboActive', { s: Math.ceil(turboRemaining) });
+        } else {
+          turboBtn.classList.remove('active');
+          turboBtn.textContent = t('turboBtn');
+        }
+
+        renderStatusBar();
+        updateProgressUI();
+        renderStaticHubTexts();
+      }
+
+      // ============================================================
+      // 11. 事件綁定
+      // ============================================================
+      function getCanvasPoint(e) {
+        const rect = canvasWrap.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * W,
+          y: ((e.clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      canvasWrap.addEventListener('pointerdown', (e) => {
+        if (!gameActive || levelWon || adPlaying || transition || homeOverlay.classList.contains('show')) return;
+        e.preventDefault();
+        ensureAudio();
+        try { canvasWrap.setPointerCapture(e.pointerId); } catch (err) {}
+        activePointerId = e.pointerId;
+        isPointerDown = true;
+        hasInteracted = true;
+        if (currentMode === 'rush' && !rushStarted) rushStarted = true;
+        hintBadge.style.display = 'none';
+
+        const pt = getCanvasPoint(e);
+        pointerPos = { x: pt.x, y: pt.y, visible: true };
+        lastPt = pt;
+        stampBrush(pt.x, pt.y);
+        stepProgress = clearedCount / TOTAL_CELLS;
+        checkStepDone();
+        updateProgressUI();
+        triggerVibe(10);
+      });
+
+      canvasWrap.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        pointerPos = { x: pt.x, y: pt.y, visible: true };
+        if (!isPointerDown || e.pointerId !== activePointerId || !gameActive || levelWon || adPlaying || transition) return;
+        e.preventDefault();
+        if (!lastPt) { lastPt = pt; return; }
+        paintStroke(lastPt.x, lastPt.y, pt.x, pt.y);
+        lastPt = pt;
+        triggerVibe(10);
+      });
+
+      function endPointer(e) {
+        if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+        isPointerDown = false;
+        activePointerId = null;
+        lastPt = null;
+        moveSpeed = 0;
+        updateScrubSound(false, 0);
+      }
+
+      canvasWrap.addEventListener('pointerup', endPointer);
+      canvasWrap.addEventListener('pointercancel', endPointer);
+      canvasWrap.addEventListener('pointerleave', () => { if (!isPointerDown) pointerPos.visible = false; });
+      window.addEventListener('blur', () => endPointer());
+
+      // 工具切換
+      ['scrape', 'foam', 'wash', 'extract'].forEach((tk) => {
+        toolBtns[tk].addEventListener('click', () => {
+          playClick();
+          const allowed = currentMode === 'sandbox'
+            || (currentMode === 'treasure' && (tk === 'scrape' || tk === 'wash'))
+            || ((currentMode === 'classic' || currentMode === 'rush') && stepOrder[stepIdx] === tk);
+          if (!allowed) {
+            const nameKey = { scrape: 'toolScrape', foam: 'toolFoam', wash: 'toolWash', extract: 'toolExtract' };
+            const needKey = currentMode === 'treasure' ? 'toolScrape' : stepOrder[stepIdx];
+            showToast(t('toastNeedStep', { step: t(nameKey[needKey]) }));
+            return;
+          }
+          activeTool = tk;
+          updateUI();
+        });
+      });
+
+      // 模式選擇
+      document.getElementById('modeBtnClassic').addEventListener('click', () => { playClick(); startMode('classic'); });
+      document.getElementById('modeBtnRush').addEventListener('click', () => { playClick(); startMode('rush'); });
+      document.getElementById('modeBtnTreasure').addEventListener('click', () => { playClick(); startMode('treasure'); });
+      document.getElementById('modeBtnSandbox').addEventListener('click', () => { playClick(); startMode('sandbox'); });
+      resumeGameBtn.addEventListener('click', () => { playClick(); homeOverlay.classList.remove('show'); });
+
+      homeBtn.addEventListener('click', () => {
+        playClick();
+        endPointer();
+        renderStaticHubTexts();
+        homeOverlay.classList.add('show');
+      });
+
+      langBtn.addEventListener('click', () => { playClick(); renderLangUI(); langOverlay.classList.add('show'); });
+      langCloseBtn.addEventListener('click', () => { playClick(); langOverlay.classList.remove('show'); });
+
+      soundBtn.addEventListener('click', () => {
+        save.soundOn = !save.soundOn;
+        if (!save.soundOn) updateScrubSound(false, 0);
+        else playClick();
+        persistSave(); updateUI();
+      });
+
+      vibeBtn.addEventListener('click', () => {
+        save.vibeOn = !save.vibeOn;
+        if (save.vibeOn) triggerVibe(24);
+        playClick(); persistSave(); updateUI();
+      });
+
+      upSizeBtn.addEventListener('click', () => {
+        if (save.sizeLv >= 8) { showToast(t('toastMax')); return; }
+        const cost = getSizeCost();
+        if (save.coins < cost) { showToast(t('toastNoCoins', { n: cost - save.coins })); return; }
+        save.coins -= cost; save.sizeLv++; persistSave(); playStepDone();
+        showToast(t('toastUpSize', { n: save.sizeLv })); updateUI();
+      });
+
+      upValueBtn.addEventListener('click', () => {
+        if (save.valueLv >= 8) { showToast(t('toastMax')); return; }
+        const cost = getValueCost();
+        if (save.coins < cost) { showToast(t('toastNoCoins', { n: cost - save.coins })); return; }
+        save.coins -= cost; save.valueLv++; persistSave(); playStepDone();
+        showToast(t('toastUpValue', { m: getValueMult().toFixed(2) })); updateUI();
+      });
+
+      skinBtn.addEventListener('click', () => { playClick(); renderSkinUI(); skinOverlay.classList.add('show'); });
+      skinCloseBtn.addEventListener('click', () => { playClick(); skinOverlay.classList.remove('show'); });
+
+      turboBtn.addEventListener('click', () => {
+        playClick();
+        if (turboRemaining > 0) return;
+        showRewardedAd('adPlaceTurbo', () => {
+          turboRemaining = 30;
+          showToast(t('toastTurboOn'));
+          updateUI();
+        });
+      });
+
+      claimBtn.addEventListener('click', () => {
+        playClick();
+        levelWon = true;
+        playWinChime();
+        spawnConfetti();
+        openWinModal(false);
+      });
+
+      winAdBtn.addEventListener('click', () => {
+        if (doubleClaimed) return;
+        playClick();
+        showRewardedAd('adPlaceDouble', () => {
+          doubleClaimed = true;
+          const mult = Math.random() < 0.30 ? 3 : 2;
+          const baseSum = lastWinBase + lastWinBonus + lastWinPerfect;
+          const extra = baseSum * (mult - 1);
+          save.coins += extra;
+          persistSave();
+          winAdBtn.disabled = true;
+          winAdBtn.textContent = t('adDoubleDone', { n: extra });
+          spawnConfetti();
+          showToast(t('adAppraiseHit', { m: mult, n: extra }), 2400);
+          updateUI();
+        });
+      });
+
+      winNextBtn.addEventListener('click', () => {
+        playClick();
+        save.levelNum++;
+        persistSave();
+        winOverlay.classList.remove('show');
+        startMode(currentMode);
+      });
+
+      winHomeBtn.addEventListener('click', () => {
+        playClick();
+        winOverlay.classList.remove('show');
+        renderStaticHubTexts();
+        homeOverlay.classList.add('show');
+      });
+
+      rushReviveBtn.addEventListener('click', () => {
+        playClick();
+        showRewardedAd('adPlaceRevive', () => {
+          rushRevivedOnce = true;
+          levelWon = false;
+          rushTime = 15;
+          rushStarted = true;
+          rushOverOverlay.classList.remove('show');
+          updateUI();
+        });
+      });
+
+      rushRetryBtn.addEventListener('click', () => { playClick(); startMode('rush'); });
+      rushHomeBtn.addEventListener('click', () => {
+        playClick();
+        rushOverOverlay.classList.remove('show');
+        renderStaticHubTexts();
+        homeOverlay.classList.add('show');
+      });
+
+      // ============================================================
+      // 12. 動態 2.5D 工具渲染器（附泥浪、旋轉刷頭、高壓扇形水柱、吸水扒）
+      // ============================================================
+      function drawHeldTool(ctx, now) {
+        if (!pointerPos.visible || !gameActive || levelWon || adPlaying || homeOverlay.classList.contains('show')) return;
+        const R = getBrushRadius();
+        const isTurbo = turboRemaining > 0;
+        const px = pointerPos.x, py = pointerPos.y;
+
+        ctx.save();
+        if (activeTool === 'scrape') {
+          const rx = R * 1.32;
+          ctx.translate(px, py);
+
+          // 推起的即時立體泥浪
+          if (isPointerDown && mudWaveEnergy > 0.05) {
+            const dp = DIRT_PRESETS[currentDirtKey] || DIRT_PRESETS.mud;
+            ctx.fillStyle = dp.alt;
+            ctx.beginPath(); ctx.ellipse(0, -14, rx * 0.85, 9 + mudWaveEnergy * 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dp.base;
+            ctx.beginPath(); ctx.ellipse(0, -17, rx * 0.72, 6 + mudWaveEnergy * 7, 0, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 金屬刮刀投影與立體刀身
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          drawRoundRect(ctx, -rx * 0.82 + 4, -7 + 6, rx * 1.64, 15, 4); ctx.fill();
+          const mg = ctx.createLinearGradient(0, -12, 0, 8);
+          mg.addColorStop(0, '#f4f7fa'); mg.addColorStop(0.5, '#b6c2cf'); mg.addColorStop(1, '#687785');
+          ctx.fillStyle = mg;
+          drawRoundRect(ctx, -rx * 0.82, -10, rx * 1.64, 16, 4); ctx.fill();
+          ctx.strokeStyle = isTurbo ? '#ffe26b' : '#2d3b47'; ctx.lineWidth = 2.5; ctx.stroke();
+
+          // 橘色木柄／握把
+          ctx.fillStyle = isTurbo ? '#f5a623' : '#d8612b';
+          drawRoundRect(ctx, -12, 6, 24, 46, 8); ctx.fill();
+          ctx.strokeStyle = '#6f2e10'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.26)';
+          ctx.fillRect(-7, 12, 5, 34);
+        } else if (activeTool === 'foam') {
+          ctx.translate(px, py);
+          if (isPointerDown) brushSpinAngle += 0.22;
+          // 投影
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath(); ctx.arc(6, 10, R * 0.94, 0, Math.PI * 2); ctx.fill();
+
+          // 旋轉刷盤
+          ctx.save(); ctx.rotate(brushSpinAngle);
+          ctx.fillStyle = '#eaf7ff';
+          ctx.beginPath(); ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isTurbo ? '#3fe0ff' : '#2396d8'; ctx.lineWidth = 4; ctx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R * 0.82, Math.sin(a) * R * 0.82); ctx.stroke();
+          }
+          ctx.restore();
+
+          // 頂部 3D 電動馬達罩
+          const dg = ctx.createRadialGradient(-8, -10, 4, 0, 0, R * 0.56);
+          dg.addColorStop(0, '#5bc4f7'); dg.addColorStop(1, '#105482');
+          ctx.fillStyle = dg;
+          ctx.beginPath(); ctx.arc(0, -3, R * 0.54, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+        } else if (activeTool === 'wash') {
+          // 扇形高壓水柱從右下方水槍噴嘴射向游標！
+          const gunX = Math.min(W + 30, px + 145);
+          const gunY = Math.min(H + 40, py + 155);
+          if (isPointerDown) {
+            const jg = ctx.createLinearGradient(gunX - 70, gunY - 75, px, py);
+            jg.addColorStop(0, isTurbo ? 'rgba(255,226,107,0.88)' : 'rgba(255,255,255,0.92)');
+            jg.addColorStop(1, isTurbo ? 'rgba(63,224,255,0.34)' : 'rgba(130,235,255,0.32)');
+            ctx.fillStyle = jg;
+            ctx.beginPath();
+            ctx.moveTo(px + 28, py + 32);
+            ctx.lineTo(px - R * 0.85, py + R * 0.35);
+            ctx.lineTo(px + R * 0.35, py - R * 0.85);
+            ctx.closePath(); ctx.fill();
+          }
+          // 目標圈
+          ctx.strokeStyle = isTurbo ? '#ffe26b' : '#55eeff';
+          ctx.lineWidth = isTurbo ? 4 : 3;
+          ctx.beginPath(); ctx.arc(px, py, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px, py, R * 0.25, 0, Math.PI * 2); ctx.stroke();
+
+          // 高壓金屬槍管
+          ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(gunX, gunY); ctx.lineTo(px + 34, py + 38); ctx.stroke();
+          ctx.strokeStyle = isTurbo ? '#ffe26b' : '#cfd8e3'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(gunX - 2, gunY - 2); ctx.lineTo(px + 30, py + 34); ctx.stroke();
+        } else {
+          // 透明壓克力吸水扒頭 + 軟管
+          const rx = R * 1.38;
+          ctx.translate(px, py);
+          ctx.strokeStyle = 'rgba(70, 50, 120, 0.35)'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, 18); ctx.quadraticCurveTo(36, 70, 75, 165); ctx.stroke();
+
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          drawRoundRect(ctx, -rx * 0.85 + 4, -8 + 8, rx * 1.7, 22, 6); ctx.fill();
+          ctx.fillStyle = isTurbo ? 'rgba(255,240,170,0.68)' : 'rgba(232,222,255,0.64)';
+          drawRoundRect(ctx, -rx * 0.85, -11, rx * 1.7, 22, 6); ctx.fill();
+          ctx.strokeStyle = '#6c49cc'; ctx.lineWidth = 3; ctx.stroke();
+
+          // 內部水流條紋
+          if (isPointerDown) {
+            ctx.fillStyle = 'rgba(180,235,255,0.7)';
+            const shift = (now * 0.04) % 18;
+            for (let sx = -rx * 0.65; sx < rx * 0.65; sx += 22) {
+              ctx.fillRect(sx, -8 + (shift % 6), 8, 12);
+            }
+          }
+          ctx.fillStyle = '#5f3dc4';
+          drawRoundRect(ctx, -16, 10, 32, 26, 7); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 13. 主渲染循環
+      // ============================================================
+      let lastTime = performance.now();
+
+      function renderLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // 計時器：渦輪 / 彩虹試用 / 極速倒數
+        if (turboRemaining > 0) {
+          const prev = Math.ceil(turboRemaining);
+          turboRemaining = Math.max(0, turboRemaining - dt);
+          if (Math.ceil(turboRemaining) !== prev) updateUI();
+          if (turboRemaining === 0) { showToast(t('toastTurboEnd')); updateUI(); }
+        }
+        if (skinTrialRemaining > 0) {
+          const prev = Math.ceil(skinTrialRemaining);
+          skinTrialRemaining = Math.max(0, skinTrialRemaining - dt);
+          if (Math.ceil(skinTrialRemaining) !== prev) updateUI();
+        }
+        if (currentMode === 'rush' && rushStarted && !levelWon && !adPlaying && !homeOverlay.classList.contains('show')) {
+          const prevSec = Math.ceil(rushTime);
+          rushTime = Math.max(0, rushTime - dt);
+          if (rushComboTimer > 0) {
+            rushComboTimer = Math.max(0, rushComboTimer - dt);
+            if (rushComboTimer === 0) rushCombo = 1;
+          }
+          if (Math.ceil(rushTime) !== prevSec) renderStatusBar();
+          if (rushTime <= 0) openRushOver();
+        }
+
+        // 步驟過渡淡出動畫
+        if (transition) {
+          transition.elapsed += dt;
+          const p = Math.min(1, transition.elapsed / transition.duration);
+          if (transition.kind === 'next_step') {
+            if (transition.fromTool === 'scrape') mudAlpha = 1 - p;
+            if (transition.fromTool === 'wash') { foamAlpha = 1 - p; stainAlpha = 1 - p; }
+          } else {
+            mudAlpha = foamAlpha = stainAlpha = wetAlpha = 1 - p;
+          }
+          sparkleTick += dt;
+          if (sparkleTick > 0.05) {
+            sparkleTick = 0;
+            particles.push({
+              x: RUG_X + Math.random() * RUG_W, y: RUG_Y + Math.random() * RUG_H,
+              vx: 0, vy: -24, size: 7, color: '#ffe26b', life: 0.44, maxLife: 0.44, kind: 'spark'
+            });
+          }
+          if (p >= 1) finishTransition();
+        }
+
+        updateScrubSound(gameActive && isPointerDown && !levelWon && !adPlaying && !transition && !homeOverlay.classList.contains('show'), moveSpeed);
+        moveSpeed *= 0.85;
+        mudWaveEnergy *= 0.88;
+
+        // -------- 主畫布 2.5D 合成 --------
+        mainCtx.clearRect(0, 0, W, H);
+        mainCtx.drawImage(bgCanvas, 0, 0);
+
+        // 地毯投射陰影 + 3D 厚度側牆（立體核心！）
+        mainCtx.save();
+        mainCtx.fillStyle = 'rgba(18, 25, 34, 0.34)';
+        drawRoundRect(mainCtx, RUG_X + 8, RUG_Y + 18, RUG_W, RUG_H, RUG_R);
+        mainCtx.fill();
+        mainCtx.fillStyle = '#382a1f';
+        drawRoundRect(mainCtx, RUG_X, RUG_Y + 9, RUG_W, RUG_H, RUG_R);
+        mainCtx.fill();
+        mainCtx.restore();
+
+        // 流蘇（隨清潔進度變白）
+        const cleanFrac = levelWon ? 1 : (activeTool === 'extract' ? stepProgress : (activeTool === 'wash' ? 0.5 + stepProgress * 0.4 : 0.1));
+        drawFringe3D(mainCtx, cleanFrac);
+
+        // 底層鮮豔地毯
+        mainCtx.drawImage(carpetCanvas, 0, 0);
+
+        // 暗沉水濕層
+        if (wetAlpha > 0.01) {
+          mainCtx.save(); mainCtx.globalAlpha = wetAlpha;
+          mainCtx.drawImage(wetCanvas, 0, 0);
+          mainCtx.restore();
+        }
+
+        // 中層污漬
+        if (stainAlpha > 0.01) {
+          mainCtx.save(); mainCtx.globalAlpha = stainAlpha;
+          mainCtx.drawImage(stainCanvas, 0, 0);
+          mainCtx.restore();
+        }
+
+        // 隱藏彩蛋／寶物聲納微光
+        treasures.forEach((tr) => {
+          if (tr.found) return;
+          const showPulse = currentMode === 'treasure' || activeTool !== 'scrape';
+          if (!showPulse) return;
+          const pulse = 0.25 + Math.sin(now * 0.008 + tr.x) * 0.22;
+          mainCtx.save();
+          mainCtx.globalAlpha = pulse;
+          mainCtx.fillStyle = '#ffe26b';
+          mainCtx.beginPath(); mainCtx.arc(tr.x, tr.y, 17 + Math.sin(now * 0.01) * 5, 0, Math.PI * 2); mainCtx.fill();
+          mainCtx.restore();
+        });
+        if (timeOrb && !timeOrb.found) {
+          mainCtx.save();
+          mainCtx.globalAlpha = 0.45 + Math.sin(now * 0.012) * 0.3;
+          mainCtx.fillStyle = '#4ef2ff';
+          mainCtx.beginPath(); mainCtx.arc(timeOrb.x, timeOrb.y, 18, 0, Math.PI * 2); mainCtx.fill();
+          mainCtx.font = 'bold 18px sans-serif'; mainCtx.textAlign = 'center'; mainCtx.textBaseline = 'middle';
+          mainCtx.fillStyle = '#fff'; mainCtx.fillText('⏱', timeOrb.x, timeOrb.y);
+          mainCtx.restore();
+        }
+
+        // 厚泥立體浮雕層
+        if (mudAlpha > 0.01) {
+          mainCtx.save(); mainCtx.globalAlpha = mudAlpha;
+          mainCtx.drawImage(mudCanvas, 0, 0);
+          mainCtx.restore();
+        }
+
+        // 3D 蓬鬆泡沫層
+        if (foamAlpha > 0.01) {
+          mainCtx.save(); mainCtx.globalAlpha = foamAlpha;
+          mainCtx.drawImage(foamCanvas, 0, 0);
+          mainCtx.restore();
+        }
+
+        // 地毯頂緣高光立體包邊
+        mainCtx.save();
+        drawRoundRect(mainCtx, RUG_X + 1, RUG_Y + 1, RUG_W - 2, RUG_H - 2, RUG_R);
+        mainCtx.strokeStyle = 'rgba(255,255,255,0.34)'; mainCtx.lineWidth = 2.8; mainCtx.stroke();
+        mainCtx.restore();
+
+        // -------- FX 粒子 + 飄字 + 3D 手持工具 --------
+        fxCtx.clearRect(0, 0, W, H);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.kind === 'mud' || p.kind === 'confetti') p.vy += 430 * dt;
+          if (p.kind === 'bubble') p.x += Math.sin(now * 0.01 + i) * 16 * dt;
+
+          const a = Math.max(0, p.life / p.maxLife);
+          fxCtx.save();
+          fxCtx.globalAlpha = a;
+          fxCtx.fillStyle = p.color;
+          if (p.kind === 'bubble') {
+            fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fxCtx.fill();
+            fxCtx.strokeStyle = 'rgba(255,255,255,0.85)'; fxCtx.lineWidth = 1.4; fxCtx.stroke();
+          } else if (p.kind === 'confetti') {
+            fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot + (p.vrot || 0) * (1 - a));
+            fxCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.5);
+          } else {
+            fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size * (p.kind === 'spark' ? a : 1), 0, Math.PI * 2); fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.life -= dt * 0.9; ft.y += ft.vy * dt;
+          if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.min(1, ft.life * 1.4);
+          fxCtx.font = '900 18px -apple-system, sans-serif';
+          fxCtx.textAlign = 'center';
+          fxCtx.lineWidth = 5;
+          fxCtx.strokeStyle = 'rgba(18,22,28,0.88)';
+          fxCtx.strokeText(ft.text, ft.x, ft.y);
+          fxCtx.fillStyle = ft.color;
+          fxCtx.fillText(ft.text, ft.x, ft.y);
+          fxCtx.restore();
+        }
+
+        drawHeldTool(fxCtx, now);
+        requestAnimationFrame(renderLoop);
+      }
+
+      // 啟動：預繪背景與一張立體地毯放在首頁背後當即時展示
+      document.documentElement.lang = save.lang;
+      document.title = t('docTitle');
+      drawStudioBg();
+      setupRug(save.levelNum - 1);
+      renderLangUI();
+      renderSkinUI();
+      renderStaticHubTexts();
+      updateUI();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
