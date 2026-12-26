@@ -335,6 +335,42 @@
     }
     .soak-panel.show { display: flex; }
 
+    /* 抖動強度滑桿 */
+    .shake-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(23, 26, 31, 0.18);
+      border-radius: 8px;
+      padding: 3px 8px;
+      min-width: 0;
+    }
+    .shake-label {
+      flex: none;
+      font-size: 11px;
+      font-weight: 900;
+      color: #2b333d;
+      white-space: nowrap;
+    }
+    .shake-slider {
+      flex: 1;
+      min-width: 0;
+      height: 22px;
+      margin: 0;
+      accent-color: #1b7ae6;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .shake-val {
+      flex: none;
+      min-width: 40px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 900;
+      color: #0f4ea0;
+    }
+
     .soak-bar {
       flex: 1;
       height: 10px;
@@ -1123,6 +1159,13 @@
           <span id="spotCountText"></span>
         </div>
 
+        <!-- 抖動強度滑桿 -->
+        <div class="shake-row">
+          <span class="shake-label" id="shakeLabel">📳</span>
+          <input type="range" class="shake-slider" id="shakeSlider" min="0" max="100" step="5" value="45" aria-label="Shake intensity">
+          <span class="shake-val" id="shakeVal">45%</span>
+        </div>
+
         <!-- 靜置浸泡互動條 -->
         <div class="soak-panel" id="soakPanel">
           <span style="font-size:11.5px;font-weight:900;white-space:nowrap;" id="soakLabel">🫧 <span id="soakTime">10</span>s</span>
@@ -1331,7 +1374,7 @@
           sumBase: '基礎工資', sumEgg: '彩蛋獎勵', sumCombo: '連擊與效率', sumTotal: '總收益',
           adDouble: '🎬 看廣告鑒定加碼 (x2~x3)', adClaimed: '✓ 已領取 +{n}',
           adCrit: '💎 鑒定暴擊 x{m}！額外 +{n}',
-          nextBtn: '下一張地毯 →', homeBtn: '模式選單',
+          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度',
           timedTitle: '60 秒時間到！', timedSub: '完成度 {pct}% · 評分 {rank}',
           timedRevive: '🎬 看廣告 +15s 衝刺', timedRetry: '重挑戰 60s',
           langTitle: '🌐 切換語言', langSub: '所有文字即時更新並本地記憶', close: '關閉',
@@ -1348,6 +1391,8 @@
           rug_cream_persian: '奶油波斯毯', rug_purple_titan: '紫下巴星人', rug_prism_bear: '幻彩潮流熊',
           rug_derpy_cat: '懵圈橘貓', rug_cool_shiba: '墨鏡柴犬', rug_pixel_duck: '像素酷鴨',
           rug_cobalt_tile: '藍白瓷磚毯', rug_minimal_arch: '暖米拱門毯', rug_gold_cloud: '金線祥雲毯',
+          rug_giggle_frog: '笑裂蛙', rug_yam_coach: '紫薯教練', rug_wash_raccoon: '洗手浣熊',
+          rug_capy_chill: '佛系水豚', rug_salted_fish: '擺爛鹹魚',
           intro_cream_persian: '房東阿婆：「這張傳家米白毯被樓上淹成了泥巴，幫我洗回奶油色！」',
           intro_purple_titan: '神秘外星客：「我在宇宙打完仗踩了泥，洗乾淨別問我的下巴為什麼是紫的。」',
           intro_prism_bear: '潮牌店長：「限量擺件同款配色地毯被咖啡潑透了，救命！」',
@@ -1357,9 +1402,16 @@
           intro_cobalt_tile: '咖啡廳老闆：「打烊忘了關水管，門口藍白毯泡成沼澤了。」',
           intro_minimal_arch: '室內設計師：「明天樣板房拍照，千萬要還原溫柔奶米色！」',
           intro_gold_cloud: '古玩行老闆：「倉庫翻出來的厚灰老毯，總覺得裡面藏東西。」',
+          intro_giggle_frog: '表情包大戶：「這隻笑裂蛙被泥糊住臉了，洗出來我要繼續斗圖！」',
+          intro_yam_coach: '健身房老闆：「紫薯教練的招牌毯沾滿蛋白粉和泥，練前必須洗乾淨！」',
+          intro_wash_raccoon: '動物園飼養員：「小浣熊天天在這毯上洗零食，洗到包漿了⋯⋯」',
+          intro_capy_chill: '溫泉旅館老闆：「水豚君泡湯前必踩這張毯，情緒穩定，污漬也穩定。」',
+          intro_salted_fish: '躺平青年：「這條鹹魚毯陪我擺爛三年，髒得很有感情，輕點洗。」',
           egg_cream_persian: '祖傳金鑰匙', egg_purple_titan: '彩虹玻璃珠', egg_prism_bear: '金邊潮玩卡',
           egg_derpy_cat: '金魚乾吊墜', egg_cool_shiba: '金骨頭項牌', egg_pixel_duck: '金色手把鍵',
           egg_cobalt_tile: '舊咖啡銅章', egg_minimal_arch: '鑲金量尺', egg_gold_cloud: '龍紋玉珮',
+          egg_giggle_frog: '蝴蝶結金徽章', egg_yam_coach: '金啞鈴吊墜', egg_wash_raccoon: '香皂形金塊',
+          egg_capy_chill: '金橘子擺件', egg_salted_fish: '沙發形金牌',
           twist_cream_persian: '阿婆驚呼：「哎呀！我找了十年的閣樓金鑰匙居然卡在毛縫裡！」',
           twist_purple_titan: '外星客大笑：「哈！這是我掉的第六顆彩虹彈珠，差點就集齊彈珠台了！」',
           twist_prism_bear: '店長激動：「這是絕版編號卡！單這張卡就值你十張工錢！」',
@@ -1368,7 +1420,12 @@
           twist_pixel_duck: '選手破涕為笑：「是我奪冠那場掉落的鍍金鍵帽！今天運氣回來了！」',
           twist_cobalt_tile: '老闆紅眼眶：「這是開店第一天的紀念銅章，我以為早就弄丟了！」',
           twist_minimal_arch: '設計師笑道：「我的黃金比例量尺原來藏在毯底，怪不得昨天畫圖手抖。」',
-          twist_gold_cloud: '古玩老闆震驚：「這塊玉珮竟然是真的！清洗費我直接再給你加倍！」'
+          twist_gold_cloud: '古玩老闆震驚：「這塊玉珮竟然是真的！清洗費我直接再給你加倍！」',
+          twist_giggle_frog: '斗圖大戶狂笑：「哈哈哈我的金徽章！這下斗圖我必贏！」',
+          twist_yam_coach: '教練秀肌肉：「這是我的冠軍金啞鈴！今天全場私教課免費！」',
+          twist_wash_raccoon: '飼養員傻眼：「原來浣熊每天洗的是這塊金香皂，難怪越洗越亮！」',
+          twist_capy_chill: '旅館老闆微笑：「金橘子回來了，水豚君今晚泡湯有伴了。」',
+          twist_salted_fish: '青年彈起來：「我的沙發金牌！擺爛也是有獎盃的！」'
         },
         'zh-Hans': {
           docTitle: '洗地毯模拟器 V3 · Carpet Wash Studio',
@@ -1418,7 +1475,7 @@
           sumBase: '基础工资', sumEgg: '彩蛋奖励', sumCombo: '连击与效率', sumTotal: '总收益',
           adDouble: '🎬 看广告鉴定加码 (x2~x3)', adClaimed: '✓ 已领取 +{n}',
           adCrit: '💎 鉴定暴击 x{m}！额外 +{n}',
-          nextBtn: '下一张地毯 →', homeBtn: '模式菜单',
+          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度',
           timedTitle: '60 秒时间到！', timedSub: '完成度 {pct}% · 评分 {rank}',
           timedRevive: '🎬 看广告 +15s 冲刺', timedRetry: '重挑战 60s',
           langTitle: '🌐 切换语言', langSub: '所有文字实时更新并本地记忆', close: '关闭',
@@ -1435,6 +1492,8 @@
           rug_cream_persian: '奶油波斯毯', rug_purple_titan: '紫下巴星人', rug_prism_bear: '幻彩潮流熊',
           rug_derpy_cat: '懵圈橘猫', rug_cool_shiba: '墨镜柴犬', rug_pixel_duck: '像素酷鸭',
           rug_cobalt_tile: '蓝白瓷砖毯', rug_minimal_arch: '暖米拱门毯', rug_gold_cloud: '金线祥云毯',
+          rug_giggle_frog: '笑裂蛙', rug_yam_coach: '紫薯教练', rug_wash_raccoon: '洗手浣熊',
+          rug_capy_chill: '佛系水豚', rug_salted_fish: '摆烂咸鱼',
           intro_cream_persian: '房东阿婆：“这张传家米白毯被楼上淹成了泥巴，帮我洗回奶油色！”',
           intro_purple_titan: '神秘外星客：“我在宇宙打完仗踩了泥，洗干净别问我的下巴为什么是紫的。”',
           intro_prism_bear: '潮牌店长：“限量摆件同款配色地毯被咖啡泼透了，救命！”',
@@ -1444,9 +1503,16 @@
           intro_cobalt_tile: '咖啡厅老板：“打烊忘了关水管，门口蓝白毯泡成沼泽了。”',
           intro_minimal_arch: '室内设计师：“明天样板房拍照，千万要还原温柔奶米色！”',
           intro_gold_cloud: '古玩行老板：“仓库翻出来的厚灰老毯，总觉得里面藏东西。”',
+          intro_giggle_frog: '表情包大户：“这只笑裂蛙被泥糊住脸了，洗出来我要继续斗图！”',
+          intro_yam_coach: '健身房老板：“紫薯教练的招牌毯沾满蛋白粉和泥，练前必须洗干净！”',
+          intro_wash_raccoon: '动物园饲养员：“小浣熊天天在这毯上洗零食，洗到包浆了……”',
+          intro_capy_chill: '温泉旅馆老板：“水豚君泡汤前必踩这张毯，情绪稳定，污渍也稳定。”',
+          intro_salted_fish: '躺平青年：“这条咸鱼毯陪我摆烂三年，脏得很有感情，轻点洗。”',
           egg_cream_persian: '祖传金钥匙', egg_purple_titan: '彩虹玻璃珠', egg_prism_bear: '金边潮玩卡',
           egg_derpy_cat: '金鱼干吊坠', egg_cool_shiba: '金骨头项牌', egg_pixel_duck: '金色手柄键',
           egg_cobalt_tile: '旧咖啡铜章', egg_minimal_arch: '镶金量尺', egg_gold_cloud: '龙纹玉佩',
+          egg_giggle_frog: '蝴蝶结金徽章', egg_yam_coach: '金哑铃吊坠', egg_wash_raccoon: '香皂形金块',
+          egg_capy_chill: '金橘子摆件', egg_salted_fish: '沙发形金牌',
           twist_cream_persian: '阿婆惊呼：“哎呀！我找了十年的阁楼金钥匙居然卡在毛缝里！”',
           twist_purple_titan: '外星客大笑：“哈！这是我掉的第六颗彩虹弹珠，差点就集齐弹珠台了！”',
           twist_prism_bear: '店长激动：“这是绝版编号卡！单这张卡就值你十张工钱！”',
@@ -1455,7 +1521,12 @@
           twist_pixel_duck: '选手破涕为笑：“是我夺冠那场掉落的镀金键帽！今天运气回来了！”',
           twist_cobalt_tile: '老板红眼眶：“这是开店第一天的纪念铜章，我以为早就弄丢了！”',
           twist_minimal_arch: '设计师笑道：“我的黄金比例量尺原来藏在毯底，怪不得昨天画图手抖。”',
-          twist_gold_cloud: '古玩老板震惊：“这块玉佩竟然是真的！清洗费我直接再给你加倍！”'
+          twist_gold_cloud: '古玩老板震惊：“这块玉佩竟然是真的！清洗费我直接再给你加倍！”',
+          twist_giggle_frog: '斗图大户狂笑：“哈哈哈我的金徽章！这下斗图我必赢！”',
+          twist_yam_coach: '教练秀肌肉：“这是我的冠军金哑铃！今天全场私教课免费！”',
+          twist_wash_raccoon: '饲养员傻眼：“原来浣熊每天洗的是这块金香皂，难怪越洗越亮！”',
+          twist_capy_chill: '旅馆老板微笑：“金橘子回来了，水豚君今晚泡汤有伴了。”',
+          twist_salted_fish: '青年弹起来：“我的沙发金牌！摆烂也是有奖杯的！”'
         },
         'en': {
           docTitle: 'Carpet Wash Studio V3',
@@ -1505,7 +1576,7 @@
           sumBase: 'Base Pay', sumEgg: 'Easter Egg', sumCombo: 'Combo & Skill', sumTotal: 'Total Earned',
           adDouble: '🎬 Ad Appraisal (x2–x3)', adClaimed: '✓ Claimed +{n}',
           adCrit: '💎 Crit x{m}! Bonus +{n}',
-          nextBtn: 'Next Rug →', homeBtn: 'Modes',
+          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake',
           timedTitle: "Time's Up!", timedSub: '{pct}% Clean · Rank {rank}',
           timedRevive: '🎬 Ad +15s Push', timedRetry: 'Retry 60s',
           langTitle: '🌐 Language', langSub: 'Instant switch & saved locally', close: 'Close',
@@ -1522,6 +1593,8 @@
           rug_cream_persian: 'Cream Persian', rug_purple_titan: 'Big-Chin Alien', rug_prism_bear: 'Prism Bear',
           rug_derpy_cat: 'Derpy Tabby', rug_cool_shiba: 'Shades Shiba', rug_pixel_duck: 'Pixel Duck',
           rug_cobalt_tile: 'Cobalt Tile', rug_minimal_arch: 'Warm Arch', rug_gold_cloud: 'Gold Cloud',
+          rug_giggle_frog: 'Giggle Frog', rug_yam_coach: 'Yam Coach', rug_wash_raccoon: 'Wash Raccoon',
+          rug_capy_chill: 'Chill Capybara', rug_salted_fish: 'Couch Fish',
           intro_cream_persian: 'Landlady: "A leak buried my ivory heirloom rug in mud. Save it!"',
           intro_purple_titan: 'Alien: "Space mud everywhere. Do not ask why my chin is purple."',
           intro_prism_bear: 'Shopkeeper: "Someone dumped espresso on our display bear rug!"',
@@ -1531,9 +1604,16 @@
           intro_cobalt_tile: 'Cafe Boss: "Left the hose running overnight. Total swamp."',
           intro_minimal_arch: 'Designer: "Showroom shoot tomorrow—bring back soft cream!"',
           intro_gold_cloud: 'Collector: "Found this ancient dusty rug. Feels oddly heavy..."',
+          intro_giggle_frog: 'Meme Lord: "Mud covered my giggle frog face. I need it for sticker wars!"',
+          intro_yam_coach: 'Gym Owner: "Coach Yam signature rug is caked in protein powder and mud!"',
+          intro_wash_raccoon: 'Zookeeper: "Our raccoon washes snacks on this rug every single day..."',
+          intro_capy_chill: 'Onsen Host: "Capybara steps here before every soak. Calm vibes, stubborn stains."',
+          intro_salted_fish: 'Couch Potato: "Three years of lazing on this fish rug. Wash gently, please."',
           egg_cream_persian: 'Attic Gold Key', egg_purple_titan: 'Rainbow Marble', egg_prism_bear: 'Foil Bear Card',
           egg_derpy_cat: 'Gold Fish Charm', egg_cool_shiba: 'Gold Bone Tag', egg_pixel_duck: 'Gold Keycap',
           egg_cobalt_tile: 'Founders Token', egg_minimal_arch: 'Brass Ruler', egg_gold_cloud: 'Cloud Jade',
+          egg_giggle_frog: 'Gold Bow Badge', egg_yam_coach: 'Gold Dumbbell Charm', egg_wash_raccoon: 'Gold Soap Bar',
+          egg_capy_chill: 'Gold Orange', egg_salted_fish: 'Gold Couch Medal',
           twist_cream_persian: 'Landlady gasps: "My missing attic key was tangled inside!"',
           twist_purple_titan: 'Alien laughs: "My sixth rainbow marble! Almost completed the set!"',
           twist_prism_bear: 'Shopkeeper yells: "That serial card pays 10x your wash fee!"',
@@ -1542,7 +1622,12 @@
           twist_pixel_duck: 'Gamer smiles: "My championship keycap! Luck is finally back!"',
           twist_cobalt_tile: 'Cafe boss tears up: "Our day-one shop token—thought it was gone!"',
           twist_minimal_arch: 'Designer laughs: "No wonder my lines were crooked without this ruler!"',
-          twist_gold_cloud: 'Collector gasps: "Real antique jade! Double pay on the spot!"'
+          twist_gold_cloud: 'Collector gasps: "Real antique jade! Double pay on the spot!"',
+          twist_giggle_frog: 'Meme Lord cackles: "HAHA my gold badge! Sticker wars are mine!"',
+          twist_yam_coach: 'Coach flexes: "My champion gold dumbbell! Free PT sessions today!"',
+          twist_wash_raccoon: 'Zookeeper stares: "He was washing a gold soap bar all along!"',
+          twist_capy_chill: 'Host smiles: "The gold orange returns. Capybara soaks happy tonight."',
+          twist_salted_fish: 'Potato leaps up: "My couch medal! Lazing has trophies too!"'
         },
         'ja': {
           docTitle: 'カーペット洗浄 V3 · Carpet Wash Studio',
@@ -1592,7 +1677,7 @@
           sumBase: '基本報酬', sumEgg: 'お宝ボーナス', sumCombo: 'コンボ効率', sumTotal: '合計報酬',
           adDouble: '🎬 広告で鑑定倍増 (2〜3倍)', adClaimed: '✓ 受取済 +{n}',
           adCrit: '💎 鑑定大当たり x{m}！+{n}',
-          nextBtn: '次のラグ →', homeBtn: 'モード一覧',
+          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ',
           timedTitle: '60秒終了！', timedSub: '{pct}% · 評価 {rank}',
           timedRevive: '🎬 広告 +15秒延長', timedRetry: 'もう一度60s',
           langTitle: '🌐 言語切替', langSub: '即時反映＆自動保存', close: '閉じる',
@@ -1609,6 +1694,8 @@
           rug_cream_persian: 'クリームペルシャ', rug_purple_titan: '紫アゴ宇宙人', rug_prism_bear: '虹色ベア',
           rug_derpy_cat: 'とぼけ茶トラ', rug_cool_shiba: 'グラサン柴犬', rug_pixel_duck: 'ドットあひる',
           rug_cobalt_tile: '青白タイル', rug_minimal_arch: '暖米アーチ', rug_gold_cloud: '金雲ラグ',
+          rug_giggle_frog: '爆笑カエル', rug_yam_coach: '紫芋コーチ', rug_wash_raccoon: '手洗いアライグマ',
+          rug_capy_chill: 'のんびりカピバラ', rug_salted_fish: 'ぐうたら魚',
           intro_cream_persian: '大家「水漏れで泥だらけに…元のアイボリーに戻して！」',
           intro_purple_titan: '宇宙人「アゴが紫なのは聞くな。宇宙の泥を落としてくれ」',
           intro_prism_bear: '店長「限定配色のラグにコーヒーをぶちまけました！」',
@@ -1618,9 +1705,16 @@
           intro_cobalt_tile: '喫茶店主「ホース出しっぱなしで沼になってしまった」',
           intro_minimal_arch: 'デザイナー「明日の撮影までに優しいクリーム色へ！」',
           intro_gold_cloud: '骨董店主「倉庫から出た埃だらけのラグ、何か重いな…」',
+          intro_giggle_frog: 'スタンプ王「爆笑カエルの顔が泥まみれ！スタンプ合戦に必要だ！」',
+          intro_yam_coach: 'ジム店長「紫芋コーチの看板ラグがプロテインと泥だらけ！」',
+          intro_wash_raccoon: '飼育員「アライグマが毎日この上でおやつを洗うんです…」',
+          intro_capy_chill: '温泉宿の主人「カピバラが湯の前に必ず踏むラグ。心は穏やか、汚れは頑固。」',
+          intro_salted_fish: 'ぐうたら青年「3年寝転んだ魚ラグ。優しく洗ってね。」',
           egg_cream_persian: '屋根裏の金鍵', egg_purple_titan: '虹色ビー玉', egg_prism_bear: '金枠レアカード',
           egg_derpy_cat: '金の煮干し', egg_cool_shiba: '金の骨タグ', egg_pixel_duck: '金のキー',
           egg_cobalt_tile: '創業銅メダル', egg_minimal_arch: '真鍮定規', egg_gold_cloud: '雲紋の翡翠',
+          egg_giggle_frog: '金の蝶結びバッジ', egg_yam_coach: '金のダンベル', egg_wash_raccoon: '金の石鹸',
+          egg_capy_chill: '金の蜜柑', egg_salted_fish: '金のソファメダル',
           twist_cream_persian: '大家「10年探していた金鍵が毛の間から出た！」',
           twist_purple_titan: '宇宙人「6個目の虹ビー玉だ！あと少しで揃うぞ」',
           twist_prism_bear: '店長「絶版シリアルカード！工賃の10倍の価値だ！」',
@@ -1629,7 +1723,12 @@
           twist_pixel_duck: 'ゲーマー「優勝記念の金キーキャップ！運が戻った！」',
           twist_cobalt_tile: '店主「開店初日の記念メダル…捨てずに済んだ！」',
           twist_minimal_arch: 'デザイナー「なくした定規がこんな所にあったとは！」',
-          twist_gold_cloud: '骨董店主「本物の翡翠だ！報酬を2倍に上乗せする！」'
+          twist_gold_cloud: '骨董店主「本物の翡翠だ！報酬を2倍に上乗せする！」',
+          twist_giggle_frog: 'スタンプ王「ははは！金のバッジ！スタンプ合戦は俺の勝ち！」',
+          twist_yam_coach: 'コーチ「優勝の金ダンベルだ！今日はパーソナル無料！」',
+          twist_wash_raccoon: '飼育員「毎日洗ってたのは金の石鹸だったのか！」',
+          twist_capy_chill: '宿の主人「金の蜜柑が戻った。今夜の湯はご機嫌だ。」',
+          twist_salted_fish: '青年「ソファメダル！ぐうたらにもトロフィーはある！」'
         },
         'ko': {
           docTitle: '카펫 세척 V3 · Carpet Wash Studio',
@@ -1679,7 +1778,7 @@
           sumBase: '기본 보상', sumEgg: '보물 보너스', sumCombo: '콤보 효율', sumTotal: '총 수익',
           adDouble: '🎬 광고 감정 배수 (2~3배)', adClaimed: '✓ 수령 +{n}',
           adCrit: '💎 대박 x{m}! 추가 +{n}',
-          nextBtn: '다음 러그 →', homeBtn: '모드 선택',
+          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림',
           timedTitle: '60초 종료!', timedSub: '{pct}% · 등급 {rank}',
           timedRevive: '🎬 광고 +15초 연장', timedRetry: '60초 재도전',
           langTitle: '🌐 언어 설정', langSub: '즉시 반영 & 자동 저장', close: '닫기',
@@ -1696,6 +1795,8 @@
           rug_cream_persian: '크림 페르시안', rug_purple_titan: '보라 턱 외계인', rug_prism_bear: '프리즘 베어',
           rug_derpy_cat: '멍때리는 냥이', rug_cool_shiba: '선글라스 시바', rug_pixel_duck: '픽셀 쿨덕',
           rug_cobalt_tile: '코발트 타일', rug_minimal_arch: '웜 아치 러그', rug_gold_cloud: '금운 러그',
+          rug_giggle_frog: '폭소 개구리', rug_yam_coach: '자색고구마 코치', rug_wash_raccoon: '손씻는 너구리',
+          rug_capy_chill: '느긋한 카피바라', rug_salted_fish: '빈둥 생선',
           intro_cream_persian: '집주인: "누수로 진흙탕이 됐어요. 크림색으로 살려주세요!"',
           intro_purple_titan: '외계인: "턱이 보라색인 건 묻지 마. 우주 진흙만 씻어줘!"',
           intro_prism_bear: '사장님: "한정 배색 러그에 커피를 다 쏟았어요!"',
@@ -1705,9 +1806,16 @@
           intro_cobalt_tile: '카페 사장: "호스 잠그는 걸 깜빡해 늪이 됐어요."',
           intro_minimal_arch: '디자이너: "내일 촬영인데 부드러운 아이보리로 복원해줘요!"',
           intro_gold_cloud: '골동품상: "창고에서 꺼낸 오래된 러그인지 유독 무겁군..."',
+          intro_giggle_frog: '짤방왕: "폭소 개구리 얼굴이 진흙투성이! 짤방 대결에 필요해!"',
+          intro_yam_coach: '헬스장 사장: "자색고구마 코치 간판 러그에 단백질 가루와 진흙이 가득!"',
+          intro_wash_raccoon: '사육사: "너구리가 매일 이 위에서 간식을 씻어요..."',
+          intro_capy_chill: '온천 주인: "카피바라가 목욕 전 꼭 밟는 러그. 마음은 평온, 얼룩은 완고."',
+          intro_salted_fish: '빈둥 청년: "3년 누워 있던 생선 러그. 살살 씻어줘."',
           egg_cream_persian: '다락 금열쇠', egg_purple_titan: '무지개 구슬', egg_prism_bear: '금장 카드',
           egg_derpy_cat: '황금 생선', egg_cool_shiba: '황금 뼈다귀', egg_pixel_duck: '골드 키캡',
           egg_cobalt_tile: '창업 동전', egg_minimal_arch: '황동 자', egg_gold_cloud: '구름 옥패',
+          egg_giggle_frog: '금 리본 배지', egg_yam_coach: '금 아령 펜던트', egg_wash_raccoon: '금 비누',
+          egg_capy_chill: '금 귤', egg_salted_fish: '금 소파 메달',
           twist_cream_persian: '집주인: "10년간 찾던 다락 열쇠가 털 속에 있었네!"',
           twist_purple_titan: '외계인: "잃어버린 6번째 무지개 구슬이야! 이제 다 모았어!"',
           twist_prism_bear: '사장님: "절판 시리얼 카드! 수리비의 10배 값이에요!"',
@@ -1716,7 +1824,12 @@
           twist_pixel_duck: '게이머: "우승 때 잃어버린 골드 키캡! 운이 돌아왔다!"',
           twist_cobalt_tile: '사장님: "오픈 첫날 기념 동전을 찾았어… 감동이야!"',
           twist_minimal_arch: '디자이너: "황금비율 자가 여긴 줄도 모르고 하루종일 찾았네요!"',
-          twist_gold_cloud: '골동품상: "진짜 옥패다! 세척비 두 배로 주마!"'
+          twist_gold_cloud: '골동품상: "진짜 옥패다! 세척비 두 배로 주마!"',
+          twist_giggle_frog: '짤방왕: "하하하 금 배지! 짤방 대결은 내 승리!"',
+          twist_yam_coach: '코치: "우승 금 아령이다! 오늘 PT 무료!"',
+          twist_wash_raccoon: '사육사: "매일 씻던 게 금 비누였다니!"',
+          twist_capy_chill: '온천 주인: "금 귤이 돌아왔네. 오늘 목욕은 기분 좋겠다."',
+          twist_salted_fish: '청년: "소파 메달! 빈둥에도 트로피가 있다!"'
         }
       };
 
@@ -1732,7 +1845,12 @@
         { id: 'pixel_duck',    meme: true,  dirt: 'paint', baseReward: 135, eggIcon: '⌨️' },
         { id: 'cobalt_tile',   meme: false, dirt: 'mud',   baseReward: 110, eggIcon: '🪙' },
         { id: 'minimal_arch',  meme: false, dirt: 'clay',  baseReward: 115, eggIcon: '📏' },
-        { id: 'gold_cloud',    meme: false, dirt: 'moss',  baseReward: 150, eggIcon: '💠' }
+        { id: 'gold_cloud',    meme: false, dirt: 'moss',  baseReward: 150, eggIcon: '💠' },
+        { id: 'giggle_frog',   meme: true,  dirt: 'moss',  baseReward: 140, eggIcon: '🎀' },
+        { id: 'yam_coach',     meme: true,  dirt: 'clay',  baseReward: 145, eggIcon: '🏋️' },
+        { id: 'wash_raccoon',  meme: true,  dirt: 'mud',   baseReward: 138, eggIcon: '🧼' },
+        { id: 'capy_chill',    meme: true,  dirt: 'moss',  baseReward: 142, eggIcon: '🍊' },
+        { id: 'salted_fish',   meme: true,  dirt: 'paint', baseReward: 136, eggIcon: '🛋️' }
       ];
 
       const DIRT_STYLES = {
@@ -1805,6 +1923,7 @@
           valueLv: 1,
           soundOn: true,
           vibeOn: true,
+          shakeLevel: 45,
           unlockedSkins: ['white'],
           activeSkin: 'white'
         };
@@ -1831,6 +1950,7 @@
             valueLv: Math.min(8, Math.max(1, Math.floor(d.valueLv || 1))),
             soundOn: typeof d.soundOn === 'boolean' ? d.soundOn : true,
             vibeOn: typeof d.vibeOn === 'boolean' ? d.vibeOn : true,
+            shakeLevel: Number.isFinite(d.shakeLevel) ? Math.min(100, Math.max(0, Math.round(d.shakeLevel))) : 45,
             unlockedSkins: skins,
             activeSkin: skins.includes(d.activeSkin) ? d.activeSkin : 'white'
           };
@@ -2010,15 +2130,18 @@
         if (cfg.cooldown > 0 && now - shakeState.lastAt < cfg.cooldown) return;
         shakeState.lastAt = now;
 
-        // Android / 支援設備呼叫真震動
-        if (supportsVibrate) {
-          try { navigator.vibrate(cfg.pattern); } catch (e) {}
+        // 抖動強度滑桿（0–100%，默認 45% 中等偏弱；0 = 完全不抖）
+        const shakeScale = Math.min(100, Math.max(0, save.shakeLevel ?? 45)) / 100;
+
+        // Android / 支援設備呼叫真震動（時長同步縮放，0 時不震）
+        if (supportsVibrate && shakeScale > 0) {
+          try { navigator.vibrate(cfg.pattern.map((ms) => Math.max(1, Math.round(ms * shakeScale)))); } catch (e) {}
         }
 
         // 所有設備附加輕微視覺震顫（iOS Safari 不支援 Vibration API 時強化畫面微震 + 觸覺低頻音脈衝）
         const iosBoost = supportsVibrate ? 0.52 : 1.9;
-        shakeState.mag = Math.max(shakeState.mag, Math.min(16, cfg.shake * iosBoost));
-        shakeState.rot = (Math.random() - 0.5) * 0.007 * cfg.shake * iosBoost;
+        shakeState.mag = Math.max(shakeState.mag, Math.min(16, cfg.shake * iosBoost) * shakeScale);
+        shakeState.rot = (Math.random() - 0.5) * 0.007 * cfg.shake * iosBoost * shakeScale;
         if (!supportsVibrate) {
           playTactilePulse(cfg.thumpHz, cfg.thumpVol);
         }
@@ -2121,6 +2244,9 @@
         langCode: $('langCode'),
         soundBtn: $('soundBtn'),
         vibeBtn: $('vibeBtn'),
+        shakeLabel: $('shakeLabel'),
+        shakeSlider: $('shakeSlider'),
+        shakeVal: $('shakeVal'),
         homeBtn: $('homeBtn'),
         stageArea: $('stageArea'),
         canvasWrap: $('canvasWrap'),
@@ -2503,6 +2629,16 @@
           drawCoolShiba(ctx, W, H);
         } else if (rug.id === 'pixel_duck') {
           drawPixelDuck(ctx, W, H);
+        } else if (rug.id === 'giggle_frog') {
+          drawGiggleFrog(ctx, W, H);
+        } else if (rug.id === 'yam_coach') {
+          drawYamCoach(ctx, W, H);
+        } else if (rug.id === 'wash_raccoon') {
+          drawWashRaccoon(ctx, W, H);
+        } else if (rug.id === 'capy_chill') {
+          drawCapyChill(ctx, W, H);
+        } else if (rug.id === 'salted_fish') {
+          drawSaltedFish(ctx, W, H);
         } else if (rug.id === 'cobalt_tile') {
           drawCobaltTile(ctx, W, H);
         } else if (rug.id === 'minimal_arch') {
@@ -2814,6 +2950,299 @@
             ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
           }
         }
+      }
+
+
+      // 仿梗原創：笑裂蛙（青檸綠梨形肚子、星星眼、蝴蝶結，捧腹怪笑）
+      function drawGiggleFrog(ctx, W, H) {
+        ctx.fillStyle = '#f6eedc'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#7ac74f'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+        ctx.strokeStyle = '#ffd426'; ctx.lineWidth = 5; ctx.strokeRect(44, 44, W - 88, H - 88);
+        ctx.save(); ctx.translate(W / 2, H / 2 + 16);
+        // 細四肢
+        ctx.strokeStyle = '#4e9a3d'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-72, 30); ctx.lineTo(-128, 92); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(72, 30); ctx.lineTo(128, 92); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-46, 148); ctx.lineTo(-66, 196); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(46, 148); ctx.lineTo(66, 196); ctx.stroke();
+        // 梨形大肚子
+        ctx.fillStyle = '#a8e063'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, -118);
+        ctx.quadraticCurveTo(96, -110, 88, 10);
+        ctx.quadraticCurveTo(116, 118, 0, 158);
+        ctx.quadraticCurveTo(-116, 118, -88, 10);
+        ctx.quadraticCurveTo(-96, -110, 0, -118);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 奶黃肚皮
+        ctx.fillStyle = '#fff3c4';
+        ctx.beginPath(); ctx.ellipse(0, 78, 62, 66, 0, 0, Math.PI * 2); ctx.fill();
+        // 凸眼睛（星星眼，與原梗區分）
+        [-46, 46].forEach((ex) => {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(ex, -104, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffb703';
+          ctx.save(); ctx.translate(ex, -104);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 8 : 17;
+            const px = Math.cos(a) * r, py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        });
+        // 捧腹怪笑大嘴
+        ctx.fillStyle = '#7a2e1d'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(0, -34, 58, 40, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(-52, -38, 104, 14);
+        ctx.fillStyle = '#ff8fa3';
+        ctx.beginPath(); ctx.ellipse(0, -2, 30, 13, 0, 0, Math.PI * 2); ctx.fill();
+        // 粉紅腮紅
+        ctx.fillStyle = 'rgba(255,140,170,0.75)';
+        ctx.beginPath(); ctx.arc(-78, -44, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(78, -44, 15, 0, Math.PI * 2); ctx.fill();
+        // 原創配件：紅色蝴蝶結
+        ctx.fillStyle = '#ef476f'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(-40, 2); ctx.lineTo(-40, 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(40, 2); ctx.lineTo(40, 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 22, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 仿梗原創：紫薯教練（紫皮光頭肌肉男、健身背心、舉啞鈴，無豎紋下巴/盔甲）
+      function drawYamCoach(ctx, W, H) {
+        ctx.fillStyle = '#f6eedc'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#6d4c9f'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+        // 健身房地墊格紋
+        ctx.strokeStyle = 'rgba(109,76,159,0.25)'; ctx.lineWidth = 4;
+        for (let gx = 70; gx < W - 40; gx += 64) { ctx.beginPath(); ctx.moveTo(gx, 48); ctx.lineTo(gx, H - 48); ctx.stroke(); }
+        ctx.save(); ctx.translate(W / 2, H / 2 + 8);
+        // 舉啞鈴的粗手臂
+        ctx.strokeStyle = '#8e6cc8'; ctx.lineWidth = 40; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-78, -30); ctx.lineTo(-138, -118); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(78, -30); ctx.lineTo(138, -118); ctx.stroke();
+        // 啞鈴
+        [-150, 150].forEach((dx) => {
+          ctx.fillStyle = '#2b2f36'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5;
+          ctx.fillRect(dx - 10, -168, 20, 74); ctx.strokeRect(dx - 10, -168, 20, 74);
+          ctx.fillStyle = '#454c57';
+          ctx.fillRect(dx - 30, -160, 18, 58); ctx.strokeRect(dx - 30, -160, 18, 58);
+          ctx.fillRect(dx + 12, -160, 18, 58); ctx.strokeRect(dx + 12, -160, 18, 58);
+          ctx.fillStyle = '#ffd426'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('50', dx, -124);
+        });
+        // 健身背心壯碩軀幹
+        ctx.fillStyle = '#ff8c42'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(-96, -52); ctx.quadraticCurveTo(0, -86, 96, -52);
+        ctx.lineTo(78, 148); ctx.quadraticCurveTo(0, 172, -78, 148);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('GYM', 0, 66);
+        ctx.strokeStyle = 'rgba(23,26,31,0.35)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-60, 96); ctx.lineTo(60, 96); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 82); ctx.lineTo(0, 132); ctx.stroke();
+        // 紫皮光頭（圓潤下巴，無豎紋）
+        ctx.fillStyle = '#9b7ed9'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(0, -116, 64, 60, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.beginPath(); ctx.ellipse(-22, -148, 20, 11, -0.5, 0, Math.PI * 2); ctx.fill();
+        // 運動頭帶
+        ctx.fillStyle = '#ffd426'; ctx.fillRect(-62, -146, 124, 20);
+        ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5; ctx.strokeRect(-62, -146, 124, 20);
+        // 得意表情：挑眉、眨眼、咧嘴
+        ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-44, -112); ctx.lineTo(-14, -118); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, -118); ctx.lineTo(44, -112); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-28, -96, 9, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        ctx.fillStyle = '#171a1f';
+        ctx.beginPath(); ctx.arc(28, -98, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(-34, -76, 68, 26, 12); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-34, -63); ctx.lineTo(34, -63); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 仿梗原創：洗手浣熊（灰浣熊在水盆邊洗零食，呼應洗地毯）
+      function drawWashRaccoon(ctx, W, H) {
+        ctx.fillStyle = '#f6eedc'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#5b7a99'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+        ctx.save(); ctx.translate(W / 2, H / 2 + 6);
+        // 條紋大尾巴
+        ctx.save(); ctx.rotate(0.5);
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = i % 2 ? '#4a4a52' : '#b9bcc4';
+          ctx.beginPath(); ctx.ellipse(118, 96 - i * 30, 34 - i * 3, 22, 0.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        // 身體
+        ctx.fillStyle = '#9aa0ab'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(0, 66, 96, 104, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e8eaee';
+        ctx.beginPath(); ctx.ellipse(0, 96, 58, 66, 0, 0, Math.PI * 2); ctx.fill();
+        // 耳朵
+        [-72, 72].forEach((ex) => {
+          ctx.fillStyle = '#9aa0ab'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(ex - 30, -96); ctx.lineTo(ex, -152); ctx.lineTo(ex + 32, -92); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f4c7d3';
+          ctx.beginPath(); ctx.moveTo(ex - 14, -102); ctx.lineTo(ex, -132); ctx.lineTo(ex + 16, -100); ctx.closePath(); ctx.fill();
+        });
+        // 頭 + 黑眼罩紋
+        ctx.fillStyle = '#b9bcc4'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(0, -58, 104, 88, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3c3f47';
+        ctx.beginPath(); ctx.ellipse(-42, -66, 40, 26, -0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(42, -66, 40, 26, 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-40, -68, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(40, -68, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#171a1f';
+        ctx.beginPath(); ctx.arc(-38, -66, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(42, -66, 7, 0, Math.PI * 2); ctx.fill();
+        // 口鼻
+        ctx.fillStyle = '#f2f3f5';
+        ctx.beginPath(); ctx.ellipse(0, -16, 44, 32, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#171a1f';
+        ctx.beginPath(); ctx.ellipse(0, -30, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, -18, 16, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        // 水盆 + 泡沫
+        ctx.fillStyle = '#1b7ae6'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-104, 148); ctx.lineTo(104, 148); ctx.lineTo(82, 202); ctx.lineTo(-82, 202);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bfe6ff';
+        ctx.beginPath(); ctx.ellipse(0, 148, 104, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        [[-64,138,17],[-28,130,21],[14,136,16],[52,130,20],[82,140,14]].forEach(([bx, by, br]) => {
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        });
+        // 小爪子抱著餅乾在洗
+        ctx.fillStyle = '#e0a458'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(0, 116, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8a5a2b';
+        [[-12,106],[10,112],[-4,128],[14,96]].forEach(([cx2, cy2]) => {
+          ctx.beginPath(); ctx.arc(cx2, cy2, 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#6d727d';
+        ctx.beginPath(); ctx.ellipse(-38, 118, 20, 15, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(38, 118, 20, 15, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 仿梗原創：佛系水豚（頭頂橘子泡湯，情緒穩定）
+      function drawCapyChill(ctx, W, H) {
+        ctx.fillStyle = '#f6eedc'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#b08968'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+        ctx.save(); ctx.translate(W / 2, H / 2 + 10);
+        // 溫泉水面
+        ctx.fillStyle = '#a8dadc'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.ellipse(0, 138, 158, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        [[-96,132],[-30,152],[52,130]].forEach(([wx, wy]) => {
+          ctx.beginPath(); ctx.arc(wx, wy, 22, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        });
+        // 方形大腦袋
+        ctx.fillStyle = '#b08968'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(-104, -104, 208, 216, 54); ctx.fill(); ctx.stroke();
+        // 耳朵
+        [-76, 76].forEach((ex) => {
+          ctx.fillStyle = '#9a7355';
+          ctx.beginPath(); ctx.arc(ex, -102, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e6ccb2';
+          ctx.beginPath(); ctx.arc(ex, -102, 11, 0, Math.PI * 2); ctx.fill();
+        });
+        // 口鼻區
+        ctx.fillStyle = '#cda57e';
+        ctx.beginPath(); ctx.roundRect(-62, 8, 124, 92, 38); ctx.fill();
+        ctx.fillStyle = '#5c4033';
+        ctx.beginPath(); ctx.ellipse(-24, 44, 11, 15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(24, 44, 11, 15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, 58); ctx.lineTo(0, 78); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-16, 78, 16, 0, Math.PI * 0.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(16, 78, 16, Math.PI * 0.1, Math.PI); ctx.stroke();
+        // 佛系半閉眼
+        ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(-74, -38); ctx.quadraticCurveTo(-52, -28, -30, -38); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(30, -38); ctx.quadraticCurveTo(52, -28, 74, -38); ctx.stroke();
+        // 腮紅
+        ctx.fillStyle = 'rgba(255,150,150,0.65)';
+        ctx.beginPath(); ctx.arc(-80, 4, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(80, 4, 15, 0, Math.PI * 2); ctx.fill();
+        // 頭頂橘子
+        ctx.fillStyle = '#ff9f1c'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, -136, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2a9d3f';
+        ctx.beginPath(); ctx.ellipse(12, -168, 16, 8, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 蒸氣
+        ctx.strokeStyle = 'rgba(120,160,190,0.8)'; ctx.lineWidth = 6;
+        [-128, 128].forEach((sx) => {
+          ctx.beginPath();
+          ctx.moveTo(sx, 60);
+          ctx.quadraticCurveTo(sx - 14, 20, sx, -16);
+          ctx.quadraticCurveTo(sx + 14, -48, sx, -82);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 仿梗原創：擺爛鹹魚（癱在沙發上的鹹魚，死魚眼）
+      function drawSaltedFish(ctx, W, H) {
+        ctx.fillStyle = '#f6eedc'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#457b9d'; ctx.lineWidth = 12; ctx.strokeRect(26, 26, W - 52, H - 52);
+        ctx.save(); ctx.translate(W / 2, H / 2 + 14);
+        // 沙發
+        ctx.fillStyle = '#e63946'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(-156, 30, 312, 118, 30); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c92a3a';
+        ctx.beginPath(); ctx.roundRect(-168, 66, 52, 96, 22); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(116, 66, 52, 96, 22); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(23,26,31,0.4)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(0, 140); ctx.stroke();
+        // 癱軟魚身（斜躺）
+        ctx.save(); ctx.rotate(-0.16); ctx.translate(0, -6);
+        ctx.fillStyle = '#8ecae6'; ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(-138, 0);
+        ctx.quadraticCurveTo(-60, -78, 62, -62);
+        ctx.quadraticCurveTo(138, -48, 150, 0);
+        ctx.quadraticCurveTo(138, 52, 58, 64);
+        ctx.quadraticCurveTo(-62, 76, -138, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 魚尾
+        ctx.fillStyle = '#219ebc';
+        ctx.beginPath(); ctx.moveTo(-132, 0); ctx.lineTo(-186, -52); ctx.lineTo(-178, 0); ctx.lineTo(-186, 52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 肚皮
+        ctx.fillStyle = '#eaf6fb';
+        ctx.beginPath(); ctx.ellipse(16, 30, 92, 32, 0, 0, Math.PI * 2); ctx.fill();
+        // 鱗片弧線
+        ctx.strokeStyle = 'rgba(33,158,188,0.65)'; ctx.lineWidth = 5;
+        [-52, -6, 40].forEach((fx) => {
+          ctx.beginPath(); ctx.arc(fx, -8, 26, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+        });
+        // 死魚眼（蚊香眼）
+        ctx.strokeStyle = '#171a1f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 5; a += 0.35) {
+          const r = 2 + a * 2.6;
+          const px = 104 + Math.cos(a) * r, py = -24 + Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // 張開的魚嘴
+        ctx.fillStyle = '#7a2e1d';
+        ctx.beginPath(); ctx.ellipse(138, 16, 16, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 小魚鰭無力垂下
+        ctx.fillStyle = '#219ebc';
+        ctx.beginPath(); ctx.ellipse(28, 62, 34, 15, 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        // Zzz
+        ctx.fillStyle = '#457b9d'; ctx.font = '900 34px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Z', 128, -96);
+        ctx.font = '900 26px sans-serif'; ctx.fillText('z', 156, -126);
+        ctx.font = '900 20px sans-serif'; ctx.fillText('z', 178, -150);
+        ctx.restore();
       }
 
       function drawCobaltTile(ctx, W, H) {
@@ -4221,6 +4650,9 @@
         dom.soundBtn.classList.toggle('muted', !save.soundOn);
         dom.soundBtn.textContent = save.soundOn ? '🔊' : '🔇';
         dom.vibeBtn.classList.toggle('muted', !save.vibeOn);
+        dom.shakeLabel.textContent = t('shakeLabel');
+        if (document.activeElement !== dom.shakeSlider) dom.shakeSlider.value = save.shakeLevel;
+        dom.shakeVal.textContent = `${save.shakeLevel}%`;
         dom.coinCount.textContent = save.coins;
         dom.hubCoins.textContent = save.coins;
 
@@ -4363,7 +4795,7 @@
 
       // 防止 iOS 雙指縮放與長按滾動
       document.addEventListener('touchmove', (e) => {
-        if (!e.target.closest('.card')) e.preventDefault();
+        if (!e.target.closest('.card') && !e.target.closest('input[type="range"]')) e.preventDefault();
       }, { passive: false });
 
       Object.keys(toolButtons).forEach((k) => {
@@ -4408,6 +4840,19 @@
         if (save.vibeOn) triggerHaptic('scrape');
         updateHUD();
       };
+      dom.shakeSlider.addEventListener('input', () => {
+        save.shakeLevel = Math.min(100, Math.max(0, Math.round(Number(dom.shakeSlider.value) || 0)));
+        dom.shakeVal.textContent = `${save.shakeLevel}%`;
+        persistSave();
+      });
+      dom.shakeSlider.addEventListener('change', () => {
+        persistSave();
+        if (save.vibeOn && save.shakeLevel > 0) triggerHaptic('spot');
+      });
+      // 滑桿拖動不觸發地毯操作/頁面滾動
+      ['pointerdown', 'pointermove', 'touchstart', 'touchmove'].forEach((ev) => {
+        dom.shakeSlider.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+      });
       dom.turboBtn.onclick = () => {
         if (state.turboTimer > 0) return;
         showRewardedAd('turbo', () => {
