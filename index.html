@@ -51,7 +51,7 @@
       width: 100%;
       height: 100dvh;
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto minmax(0, 1fr) auto;
       grid-template-areas:
         "top"
@@ -249,6 +249,9 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    #stepTitle { flex: 1; min-width: 0; }
+    #progressText { flex: none; min-width: 46px; text-align: right; }
 
     .progress-track {
       height: 14px;
@@ -702,6 +705,21 @@
     /* 豎屏維持 side-wrap 透明穿透 */
     @media (not (orientation: landscape)), (max-width: 659px) {
       .side-wrap { display: contents; }
+    }
+
+    /* iPhone 豎屏：右側留安全邊距，百分比完整顯示不截斷 */
+    @media (max-width: 520px) and (orientation: portrait) {
+      .top-bar { padding: 8px 12px 4px 10px; gap: 5px; }
+      .top-right { gap: 5px; flex: none; }
+      .icon-btn { min-width: 32px; height: 32px; padding: 0 5px; font-size: 13px; }
+      .level-pill { max-width: 32vw; font-size: 11.5px; padding: 5px 8px; }
+      .coin-pill { font-size: 11.5px; padding: 5px 8px; }
+      .status-panel { padding: 2px 14px 4px 10px; }
+      .stage-area { padding: 4px 10px; }
+      .dock-panel { padding-right: 14px; }
+      .turbo-btn { padding: 6px 8px; font-size: 11px; }
+      .progress-meta { font-size: 11px; }
+      #progressText { min-width: 48px; font-size: 12.5px; }
     }
 
     /* 小尺寸手機橫屏緊湊優化 */
@@ -1733,27 +1751,27 @@
 
       // 12 步深度清洗流程（經典與劇情模式完整使用；同區域至少經過 4~6 遍層次變淺）
       const FULL_WORKFLOW = [
-        { id: 'scrape',  tool: 'scrape',  layer: 'mud',    th: 0.88, labelKey: 'step_scrape',  hintKey: 'hint_scrape' },
-        { id: 'prewash', tool: 'prewash', layer: 'pre',    th: 0.86, labelKey: 'step_prewash', hintKey: 'hint_prewash' },
-        { id: 'foam',    tool: 'foam',    layer: 'foam1',  th: 0.86, labelKey: 'step_foam',    hintKey: 'hint_foam' },
+        { id: 'scrape',  tool: 'scrape',  layer: 'mud',    th: 0.95, labelKey: 'step_scrape',  hintKey: 'hint_scrape' },
+        { id: 'prewash', tool: 'prewash', layer: 'pre',    th: 0.94, labelKey: 'step_prewash', hintKey: 'hint_prewash' },
+        { id: 'foam',    tool: 'foam',    layer: 'foam1',  th: 0.94, labelKey: 'step_foam',    hintKey: 'hint_foam' },
         { id: 'soak',    tool: 'foam',    layer: 'soak',   th: 1.00, labelKey: 'step_soak',    hintKey: 'hint_soak' },
-        { id: 'scrub',   tool: 'scrub',   layer: 'mid',    th: 0.88, labelKey: 'step_scrub',   hintKey: 'hint_scrub' },
-        { id: 'rinse1',  tool: 'rinse',   layer: 'rfoam1', th: 0.88, labelKey: 'step_rinse1',  hintKey: 'hint_rinse' },
+        { id: 'scrub',   tool: 'scrub',   layer: 'mid',    th: 0.95, labelKey: 'step_scrub',   hintKey: 'hint_scrub' },
+        { id: 'rinse1',  tool: 'rinse',   layer: 'rfoam1', th: 0.94, labelKey: 'step_rinse1',  hintKey: 'hint_rinse' },
         { id: 'spot',    tool: 'spot',    layer: 'spots',  th: 1.00, labelKey: 'step_spot',    hintKey: 'hint_spot' },
-        { id: 'foam2',   tool: 'foam',    layer: 'foam2',  th: 0.84, labelKey: 'step_foam2',   hintKey: 'hint_foam' },
-        { id: 'scrub2',  tool: 'scrub',   layer: 'veil',   th: 0.86, labelKey: 'step_scrub2',  hintKey: 'hint_scrub' },
-        { id: 'rinse2',  tool: 'rinse',   layer: 'rfoam2', th: 0.88, labelKey: 'step_rinse2',  hintKey: 'hint_rinse' },
-        { id: 'dry',     tool: 'dry',     layer: 'wet',    th: 0.90, labelKey: 'step_dry',     hintKey: 'hint_dry' },
-        { id: 'inspect', tool: 'spot',    layer: 'miss',   th: 0.96, labelKey: 'step_inspect', hintKey: 'hint_inspect' }
+        { id: 'foam2',   tool: 'foam',    layer: 'foam2',  th: 0.93, labelKey: 'step_foam2',   hintKey: 'hint_foam' },
+        { id: 'scrub2',  tool: 'scrub',   layer: 'veil',   th: 0.94, labelKey: 'step_scrub2',  hintKey: 'hint_scrub' },
+        { id: 'rinse2',  tool: 'rinse',   layer: 'rfoam2', th: 0.95, labelKey: 'step_rinse2',  hintKey: 'hint_rinse' },
+        { id: 'dry',     tool: 'dry',     layer: 'wet',    th: 0.96, labelKey: 'step_dry',     hintKey: 'hint_dry' },
+        { id: 'inspect', tool: 'spot',    layer: 'miss',   th: 1.00, labelKey: 'step_inspect', hintKey: 'hint_inspect' }
       ];
 
       // 60 秒限時挑戰流程（5 步緊湊高潮版）
       const TIMED_WORKFLOW = [
-        { id: 'scrape', tool: 'scrape', layer: 'mud',    th: 0.82, labelKey: 'step_scrape',  hintKey: 'hint_scrape' },
-        { id: 'foam',   tool: 'foam',   layer: 'foam1',  th: 0.80, labelKey: 'step_foam',    hintKey: 'hint_foam' },
-        { id: 'scrub',  tool: 'scrub',  layer: 'mid',    th: 0.82, labelKey: 'step_scrub',   hintKey: 'hint_scrub' },
+        { id: 'scrape', tool: 'scrape', layer: 'mud',    th: 0.90, labelKey: 'step_scrape',  hintKey: 'hint_scrape' },
+        { id: 'foam',   tool: 'foam',   layer: 'foam1',  th: 0.89, labelKey: 'step_foam',    hintKey: 'hint_foam' },
+        { id: 'scrub',  tool: 'scrub',  layer: 'mid',    th: 0.90, labelKey: 'step_scrub',   hintKey: 'hint_scrub' },
         { id: 'spot',   tool: 'spot',   layer: 'spots',  th: 1.00, labelKey: 'step_spot',    hintKey: 'hint_spot' },
-        { id: 'rinse2', tool: 'rinse',  layer: 'rfoam2', th: 0.84, labelKey: 'step_rinse2',  hintKey: 'hint_rinse' }
+        { id: 'rinse2', tool: 'rinse',  layer: 'rfoam2', th: 0.91, labelKey: 'step_rinse2',  hintKey: 'hint_rinse' }
       ];
 
       // ============================================================
@@ -1844,13 +1862,13 @@
       const shakeState = { x: 0, y: 0, mag: 0, rot: 0, lastAt: 0 };
 
       const HAPTIC_TIERS = {
-        scrape:  { pattern: [16, 26, 16],            cooldown: 95,  shake: 5.0, thumpHz: 115, thumpVol: 0.18 },
-        machine: { pattern: [34, 22],                cooldown: 78,  shake: 3.6, thumpHz: 78,  thumpVol: 0.15 },
-        jet:     { pattern: [12, 18],                cooldown: 72,  shake: 3.2, thumpHz: 185, thumpVol: 0.11 },
-        spot:    { pattern: [48, 22, 58],            cooldown: 115, shake: 9.0, thumpHz: 92,  thumpVol: 0.26 },
+        scrape:  { pattern: [16, 26, 16],            cooldown: 70,  shake: 5.0, thumpHz: 115, thumpVol: 0.18 },
+        machine: { pattern: [34, 22],                cooldown: 60,  shake: 3.6, thumpHz: 78,  thumpVol: 0.15 },
+        jet:     { pattern: [12, 18],                cooldown: 55,  shake: 3.2, thumpHz: 185, thumpVol: 0.11 },
+        spot:    { pattern: [48, 22, 58],            cooldown: 90, shake: 9.0, thumpHz: 92,  thumpVol: 0.26 },
         egg:     { pattern: [30, 40, 50, 40, 95],    cooldown: 0,   shake: 11.0, thumpHz: 140, thumpVol: 0.30 },
         win:     { pattern: [40, 50, 40, 50, 120, 60, 150], cooldown: 0, shake: 13.0, thumpHz: 130, thumpVol: 0.34 },
-        wrong:   { pattern: [65],                    cooldown: 220, shake: 8.0, thumpHz: 68,  thumpVol: 0.22 }
+        wrong:   { pattern: [65],                    cooldown: 180, shake: 8.0, thumpHz: 68,  thumpVol: 0.22 }
       };
 
       // ============================================================
@@ -3025,9 +3043,9 @@
         if (!arr) return 0;
         let ok = 0;
         if (mode === 'clear') {
-          for (let i = 0; i < CELL_COUNT; i++) if (arr[i] <= 0.22) ok++;
+          for (let i = 0; i < CELL_COUNT; i++) if (arr[i] <= 0.12) ok++;
         } else {
-          for (let i = 0; i < CELL_COUNT; i++) if (arr[i] >= 0.65) ok++;
+          for (let i = 0; i < CELL_COUNT; i++) if (arr[i] >= 0.75) ok++;
         }
         return ok / CELL_COUNT;
       }
@@ -3170,6 +3188,35 @@
         ctx.drawImage(bufRFoam1.canvas, 0, 0);
         ctx.drawImage(bufFoam2.canvas, 0, 0);
         ctx.drawImage(bufRFoam2.canvas, 0, 0);
+
+        // 殘留高亮：當前步驟完成度過 65% 後，未洗到的格子黃色閃爍提示
+        if (state.mode !== 'sandbox') {
+          const stNow = currentStepObj();
+          const layerKey = stNow && stNow.layer;
+          const arrNow = layerKey && state.layerGrid[layerKey];
+          if (arrNow) {
+            const fillMode = (layerKey === 'foam1' || layerKey === 'foam2');
+            const progNow = getGridProgress(layerKey, fillMode ? 'fill' : 'clear');
+            if (progNow >= 0.65 && progNow < 1) {
+              const pulseA = 0.35 + 0.3 * Math.sin(performance.now() * 0.012);
+              ctx.save();
+              ctx.strokeStyle = `rgba(255, 212, 38, ${pulseA + 0.25})`;
+              ctx.fillStyle = `rgba(255, 212, 38, ${pulseA * 0.45})`;
+              ctx.lineWidth = 2.5;
+              for (let r2 = 0; r2 < GRID_H; r2++) {
+                for (let c2 = 0; c2 < GRID_W; c2++) {
+                  const v2 = arrNow[r2 * GRID_W + c2];
+                  const remain = fillMode ? (v2 < 0.75) : (v2 > 0.12);
+                  if (!remain) continue;
+                  const x2 = c2 * CELL_W, y2 = r2 * CELL_H;
+                  ctx.fillRect(x2 + 1, y2 + 1, CELL_W - 2, CELL_H - 2);
+                  ctx.strokeRect(x2 + 1.5, y2 + 1.5, CELL_W - 3, CELL_H - 3);
+                }
+              }
+              ctx.restore();
+            }
+          }
+        }
 
         // 檢查補洗黃色死角圓圈
         if (currentStepObj() && currentStepObj().id === 'inspect') {
@@ -3329,7 +3376,7 @@
           }
           const alpha = 0.78 * pwr * (sweepOk ? 1 : 0.25);
           eraseCircle(bufMud.ctx, rx, ry, r * 1.15, alpha);
-          paintMaskLayer('mud', rx, ry, r * 1.1, 0.72 * pwr * (sweepOk ? 1 : 0.2), 'clear');
+          paintMaskLayer('mud', rx, ry, r * 1.1, 0.88 * pwr * (sweepOk ? 1 : 0.2), 'clear');
           // 泥漿濃稠被擠壓成股湧出
           state.mudWave = Math.min(1, state.mudWave + 0.25);
           if (dist > 2) {
@@ -3343,7 +3390,7 @@
         else if (state.tool === 'prewash') {
           const dirBoost = dy >= -1 ? 1.35 : 0.65;
           eraseCircle(bufPre.ctx, rx, ry, r * 1.25, 0.68 * pwr * dirBoost);
-          paintMaskLayer('pre', rx, ry, r * 1.15, 0.68 * pwr * dirBoost, 'clear');
+          paintMaskLayer('pre', rx, ry, r * 1.15, 0.82 * pwr * dirBoost, 'clear');
           if (isSandbox) { eraseCircle(bufMud.ctx, rx, ry, r, 0.4); paintMaskLayer('mud', rx, ry, r, 0.4, 'clear'); }
           spawnParticle(rx, ry, '#88d4ff', 4 + Math.random() * 4, (Math.random() - 0.5) * 60, 75 + Math.random() * 60, 0.35);
           triggerHaptic('jet');
@@ -3353,7 +3400,7 @@
           const targetKey = (!isSandbox && st && st.id === 'foam2') ? 'foam2' : 'foam1';
           const targetBuf = targetKey === 'foam2' ? bufFoam2 : bufFoam1;
           paintFoamDab(targetBuf.ctx, rx, ry, r * 1.25, skin.core, skin.mid, skin.edge);
-          paintMaskLayer(targetKey, rx, ry, r * 1.15, 0.72 * pwr, 'fill');
+          paintMaskLayer(targetKey, rx, ry, r * 1.15, 0.88 * pwr, 'fill');
           spawnParticle(rx, ry, skin.core, 6 + Math.random() * 5, (Math.random() - 0.5) * 60, -25, 0.4);
           triggerHaptic('machine');
         }
@@ -3365,7 +3412,7 @@
           const rfoamDst = second ? bufRFoam2 : bufRFoam1;
           const dirtBuf = second ? bufVeil : bufMid;
           eraseCircle(dirtBuf.ctx, rx, ry, r * 1.15, 0.7 * pwr);
-          paintMaskLayer(layerKey, rx, ry, r * 1.1, 0.7 * pwr, 'clear');
+          paintMaskLayer(layerKey, rx, ry, r * 1.1, 0.85 * pwr, 'clear');
           // 白泡被攪動轉成灰棕髒泡，等待高壓沖走
           eraseCircle(foamSrc.ctx, rx, ry, r * 1.05, 0.58 * pwr);
           paintFoamDab(rfoamDst.ctx, rx, ry, r * 1.08, second ? 'rgba(225,232,238,0.88)' : skin.dirty, 'rgba(155,142,126,0.58)', 'rgba(110,95,80,0.08)');
@@ -3382,8 +3429,8 @@
           const fBuf = second ? bufFoam2 : bufFoam1;
           eraseCircle(rfBuf.ctx, rx, ry, r * 1.25, 0.85 * pwr * dirBoost);
           eraseCircle(fBuf.ctx, rx, ry, r * 1.25, 0.85 * pwr * dirBoost);
-          paintMaskLayer('rfoam1', rx, ry, r * 1.15, 0.78 * pwr * dirBoost, 'clear');
-          paintMaskLayer('rfoam2', rx, ry, r * 1.15, 0.78 * pwr * dirBoost, 'clear');
+          paintMaskLayer('rfoam1', rx, ry, r * 1.15, 0.92 * pwr * dirBoost, 'clear');
+          paintMaskLayer('rfoam2', rx, ry, r * 1.15, 0.92 * pwr * dirBoost, 'clear');
           if (isSandbox) {
             eraseCircle(bufFoam1.ctx, rx, ry, r * 1.1, 0.75);
             eraseCircle(bufRFoam1.ctx, rx, ry, r * 1.1, 0.75);
@@ -3456,7 +3503,7 @@
         // 吸水扒：吸乾暗沉水膜，瞬顯奶油米白淨面
         else if (state.tool === 'dry') {
           eraseCircle(bufWet.ctx, rx, ry, r * 1.28, 0.88 * pwr);
-          paintMaskLayer('wet', rx, ry, r * 1.2, 0.84 * pwr, 'clear');
+          paintMaskLayer('wet', rx, ry, r * 1.2, 0.96 * pwr, 'clear');
           spawnParticle(rx, ry, '#eef8ff', 4, (Math.random() - 0.5) * 40, -35, 0.3);
           triggerHaptic('machine');
         }
@@ -3716,7 +3763,7 @@
         if (shakeState.mag > 0.05) {
           shakeState.x = (Math.random() - 0.5) * 2 * shakeState.mag;
           shakeState.y = (Math.random() - 0.5) * 2 * shakeState.mag;
-          shakeState.mag *= Math.pow(0.06, dt);
+          shakeState.mag *= Math.pow(0.10, dt);
           shakeState.rot *= Math.pow(0.06, dt);
         } else {
           shakeState.x = 0; shakeState.y = 0; shakeState.rot = 0; shakeState.mag = 0;
@@ -3912,7 +3959,14 @@
         state.currentJobPaid = true;
         updateToolAudio(false, state.tool, 0, 0);
 
-        const pct = Math.max(getOverallCleanPct(), 80);
+        const pct = getOverallCleanPct();
+        // 結算前把殘餘污漬層全部清掉，地毯視覺上真正乾淨均勻
+        [bufMud, bufPre, bufMid, bufVeil, bufWet, bufFoam1, bufRFoam1, bufFoam2, bufRFoam2].forEach((b) => {
+          b.ctx.globalCompositeOperation = 'source-over';
+          b.ctx.clearRect(0, 0, RUG_W, RUG_H);
+        });
+        state.spots.forEach((sp) => { sp.done = true; });
+        state.missZones.forEach((mz) => { mz.done = true; });
         const rank = computeRank(pct);
         const basePay = Math.round(state.rug.baseReward * (1 + (save.valueLv - 1) * 0.16) * (state.mode === 'timed' ? 1.15 : 1));
         const eggPay = state.egg.found ? Math.round(state.rug.baseReward * 0.45) : 0;
