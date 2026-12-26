@@ -1844,19 +1844,21 @@
       const shakeState = { x: 0, y: 0, mag: 0, rot: 0, lastAt: 0 };
 
       const HAPTIC_TIERS = {
-        scrape:  { pattern: [16, 26, 16],            cooldown: 95,  shake: 3.2, thumpHz: 115, thumpVol: 0.045 },
-        machine: { pattern: [34, 22],                cooldown: 78,  shake: 2.3, thumpHz: 78,  thumpVol: 0.036 },
-        jet:     { pattern: [12, 18],                cooldown: 72,  shake: 2.0, thumpHz: 185, thumpVol: 0.025 },
-        spot:    { pattern: [48, 22, 58],            cooldown: 115, shake: 6.2, thumpHz: 92,  thumpVol: 0.070 },
-        egg:     { pattern: [30, 40, 50, 40, 95],    cooldown: 0,   shake: 7.5, thumpHz: 140, thumpVol: 0.085 },
-        win:     { pattern: [40, 50, 40, 50, 120, 60, 150], cooldown: 0, shake: 9.0, thumpHz: 130, thumpVol: 0.095 },
-        wrong:   { pattern: [65],                    cooldown: 220, shake: 5.5, thumpHz: 68,  thumpVol: 0.060 }
+        scrape:  { pattern: [16, 26, 16],            cooldown: 95,  shake: 5.0, thumpHz: 115, thumpVol: 0.18 },
+        machine: { pattern: [34, 22],                cooldown: 78,  shake: 3.6, thumpHz: 78,  thumpVol: 0.15 },
+        jet:     { pattern: [12, 18],                cooldown: 72,  shake: 3.2, thumpHz: 185, thumpVol: 0.11 },
+        spot:    { pattern: [48, 22, 58],            cooldown: 115, shake: 9.0, thumpHz: 92,  thumpVol: 0.26 },
+        egg:     { pattern: [30, 40, 50, 40, 95],    cooldown: 0,   shake: 11.0, thumpHz: 140, thumpVol: 0.30 },
+        win:     { pattern: [40, 50, 40, 50, 120, 60, 150], cooldown: 0, shake: 13.0, thumpHz: 130, thumpVol: 0.34 },
+        wrong:   { pattern: [65],                    cooldown: 220, shake: 8.0, thumpHz: 68,  thumpVol: 0.22 }
       };
 
       // ============================================================
       // 5. Web Audio API 程序化 ASMR 音效與馬達啟動過程音
       // ============================================================
       let audioCtx = null;
+      let masterGain = null;
+      let audioUnlocked = false;
       let noiseSrc = null;
       let noiseFilter = null;
       let noiseGain = null;
@@ -1866,12 +1868,22 @@
       let lastBubbleAt = 0;
 
       function ensureAudio() {
-        if (!save.soundOn) return;
         try {
           if (!audioCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             audioCtx = new AC();
+            // 主音量 + 壓縮器：整體拉高手機外放音量同時防爆音
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 1.6;
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -18;
+            comp.knee.value = 24;
+            comp.ratio.value = 8;
+            comp.attack.value = 0.003;
+            comp.release.value = 0.18;
+            masterGain.connect(comp);
+            comp.connect(audioCtx.destination);
             const len = audioCtx.sampleRate * 2;
             const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
             const out = buf.getChannelData(0);
@@ -1897,7 +1909,7 @@
 
             noiseSrc.connect(noiseFilter);
             noiseFilter.connect(noiseGain);
-            noiseGain.connect(audioCtx.destination);
+            noiseGain.connect(masterGain);
             noiseSrc.start();
 
             // 藍色清洗機 / 打泡機低頻馬達嗡鳴聲
@@ -1911,16 +1923,33 @@
             motorGain.gain.value = 0;
             motorOsc.connect(motorLP);
             motorLP.connect(motorGain);
-            motorGain.connect(audioCtx.destination);
+            motorGain.connect(masterGain);
             motorOsc.start();
 
             audioReady = true;
           }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+          // iOS 解鎖：在用戶手勢中 resume 並播放靜音 buffer
+          if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+            const rp = audioCtx.resume();
+            if (rp && rp.catch) rp.catch(() => {});
+          }
+          if (!audioUnlocked) {
+            const silent = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+            const src = audioCtx.createBufferSource();
+            src.buffer = silent;
+            src.connect(masterGain);
+            src.start(0);
+            audioUnlocked = true;
+          }
         } catch (e) {}
       }
 
-      function playTone(freq, dur = 0.11, type = 'sine', vol = 0.075, delay = 0) {
+      // 任意首次手勢都解鎖音頻（iOS 要求在手勢處理中創建/resume）
+      ['pointerdown', 'touchend', 'click'].forEach((ev) => {
+        document.addEventListener(ev, () => ensureAudio(), { capture: true, passive: true });
+      });
+
+      function playTone(freq, dur = 0.11, type = 'sine', vol = 0.16, delay = 0) {
         if (!save.soundOn || !audioCtx) return;
         try {
           const now = audioCtx.currentTime + delay;
@@ -1932,7 +1961,7 @@
           gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(masterGain || audioCtx.destination);
           osc.start(now);
           osc.stop(now + dur + 0.02);
         } catch (e) {}
@@ -1946,13 +1975,13 @@
           const g = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(hz, now);
-          osc.frequency.exponentialRampToValueAtTime(Math.max(36, hz * 0.45), now + 0.065);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(36, hz * 0.45), now + 0.10);
           g.gain.setValueAtTime(vol, now);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
           osc.connect(g);
-          g.connect(audioCtx.destination);
+          g.connect(masterGain || audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.08);
+          osc.stop(now + 0.13);
         } catch (e) {}
       }
 
@@ -1969,9 +1998,9 @@
         }
 
         // 所有設備附加輕微視覺震顫（iOS Safari 不支援 Vibration API 時強化畫面微震 + 觸覺低頻音脈衝）
-        const iosBoost = supportsVibrate ? 0.52 : 1.15;
-        shakeState.mag = Math.max(shakeState.mag, cfg.shake * iosBoost);
-        shakeState.rot = (Math.random() - 0.5) * 0.004 * cfg.shake * iosBoost;
+        const iosBoost = supportsVibrate ? 0.52 : 1.9;
+        shakeState.mag = Math.max(shakeState.mag, Math.min(16, cfg.shake * iosBoost));
+        shakeState.rot = (Math.random() - 0.5) * 0.007 * cfg.shake * iosBoost;
         if (!supportsVibrate) {
           playTactilePulse(cfg.thumpHz, cfg.thumpVol);
         }
@@ -1992,73 +2021,73 @@
           noiseFilter.type = 'bandpass';
           noiseFilter.frequency.setTargetAtTime(340 + sp * 240, now, 0.04);
           noiseFilter.Q.setTargetAtTime(1.8, now, 0.04);
-          noiseGain.gain.setTargetAtTime(0.1 * sp * pwr, now, 0.03);
+          noiseGain.gain.setTargetAtTime(0.22 * sp * pwr, now, 0.03);
           motorGain.gain.setTargetAtTime(0, now, 0.04);
         } else if (toolId === 'prewash' || toolId === 'rinse') {
           noiseFilter.type = 'highpass';
           noiseFilter.frequency.setTargetAtTime((toolId === 'rinse' ? 1280 : 950) + sp * 520, now, 0.04);
           noiseFilter.Q.setTargetAtTime(0.7, now, 0.04);
-          noiseGain.gain.setTargetAtTime((toolId === 'rinse' ? 0.115 : 0.095) * pwr, now, 0.035);
+          noiseGain.gain.setTargetAtTime((toolId === 'rinse' ? 0.26 : 0.21) * pwr, now, 0.035);
           motorOsc.frequency.setTargetAtTime(88 + pwr * 42, now, 0.08);
-          motorGain.gain.setTargetAtTime(0.025 * pwr, now, 0.08);
+          motorGain.gain.setTargetAtTime(0.06 * pwr, now, 0.08);
         } else if (toolId === 'foam') {
           noiseFilter.type = 'bandpass';
           noiseFilter.frequency.setTargetAtTime(1650 + sp * 450, now, 0.04);
           noiseFilter.Q.setTargetAtTime(1.0, now, 0.04);
-          noiseGain.gain.setTargetAtTime(0.072 * pwr, now, 0.03);
+          noiseGain.gain.setTargetAtTime(0.16 * pwr, now, 0.03);
           motorOsc.frequency.setTargetAtTime(66 + pwr * 28, now, 0.08);
-          motorGain.gain.setTargetAtTime(0.022 * pwr, now, 0.08);
+          motorGain.gain.setTargetAtTime(0.055 * pwr, now, 0.08);
           if (performance.now() - lastBubbleAt > 78 + Math.random() * 85) {
             lastBubbleAt = performance.now();
-            playTone(620 + Math.random() * 680, 0.04, 'sine', 0.028);
+            playTone(620 + Math.random() * 680, 0.04, 'sine', 0.07);
           }
         } else if (toolId === 'scrub') {
           noiseFilter.type = 'bandpass';
           noiseFilter.frequency.setTargetAtTime(680 + sp * 320, now, 0.04);
           noiseFilter.Q.setTargetAtTime(1.3, now, 0.04);
-          noiseGain.gain.setTargetAtTime(0.075 * sp * pwr, now, 0.03);
+          noiseGain.gain.setTargetAtTime(0.17 * sp * pwr, now, 0.03);
           motorOsc.frequency.setTargetAtTime(52 + pwr * 36, now, 0.08);
-          motorGain.gain.setTargetAtTime(0.045 * pwr, now, 0.08);
+          motorGain.gain.setTargetAtTime(0.10 * pwr, now, 0.08);
         } else if (toolId === 'spot') {
           noiseFilter.type = 'bandpass';
           noiseFilter.frequency.setTargetAtTime(1120 + sp * 620, now, 0.035);
           noiseFilter.Q.setTargetAtTime(2.0, now, 0.035);
-          noiseGain.gain.setTargetAtTime(0.092 * sp, now, 0.03);
+          noiseGain.gain.setTargetAtTime(0.20 * sp, now, 0.03);
           motorGain.gain.setTargetAtTime(0, now, 0.04);
         } else {
           // 吸水扒
           noiseFilter.type = 'bandpass';
           noiseFilter.frequency.setTargetAtTime(980 + sp * 460, now, 0.04);
           noiseFilter.Q.setTargetAtTime(2.5, now, 0.04);
-          noiseGain.gain.setTargetAtTime(0.08 * pwr, now, 0.035);
+          noiseGain.gain.setTargetAtTime(0.18 * pwr, now, 0.035);
           motorOsc.frequency.setTargetAtTime(74 + pwr * 45, now, 0.08);
-          motorGain.gain.setTargetAtTime(0.036 * pwr, now, 0.08);
+          motorGain.gain.setTargetAtTime(0.08 * pwr, now, 0.08);
         }
       }
 
-      function playClick() { ensureAudio(); playTone(560, 0.05, 'sine', 0.055); }
+      function playClick() { ensureAudio(); playTone(560, 0.05, 'sine', 0.14); }
       function playStepSfx() {
         ensureAudio();
-        playTone(523.25, 0.13, 'triangle', 0.09, 0);
-        playTone(659.25, 0.13, 'triangle', 0.09, 0.07);
-        playTone(783.99, 0.24, 'triangle', 0.11, 0.14);
+        playTone(523.25, 0.13, 'triangle', 0.20, 0);
+        playTone(659.25, 0.13, 'triangle', 0.20, 0.07);
+        playTone(783.99, 0.24, 'triangle', 0.24, 0.14);
       }
       function playEggSfx() {
         ensureAudio();
-        playTone(987.77, 0.12, 'sine', 0.095, 0);
-        playTone(1318.5, 0.14, 'sine', 0.095, 0.06);
-        playTone(1760.0, 0.28, 'sine', 0.11, 0.13);
+        playTone(987.77, 0.12, 'sine', 0.22, 0);
+        playTone(1318.5, 0.14, 'sine', 0.22, 0.06);
+        playTone(1760.0, 0.28, 'sine', 0.26, 0.13);
       }
       function playWinSfx() {
         ensureAudio();
-        playTone(523.25, 0.14, 'triangle', 0.1, 0);
-        playTone(659.25, 0.14, 'triangle', 0.1, 0.07);
-        playTone(783.99, 0.16, 'triangle', 0.1, 0.14);
-        playTone(1046.5, 0.42, 'triangle', 0.12, 0.23);
+        playTone(523.25, 0.14, 'triangle', 0.22, 0);
+        playTone(659.25, 0.14, 'triangle', 0.22, 0.07);
+        playTone(783.99, 0.16, 'triangle', 0.22, 0.14);
+        playTone(1046.5, 0.42, 'triangle', 0.28, 0.23);
       }
       function playWrongSfx() {
         ensureAudio();
-        playTone(185, 0.1, 'sawtooth', 0.05, 0);
+        playTone(185, 0.1, 'sawtooth', 0.14, 0);
       }
 
       // ============================================================
