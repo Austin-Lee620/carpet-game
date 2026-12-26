@@ -858,6 +858,10 @@
     }
 
     .card.wide { max-width: 680px; }
+    .help-body { text-align: left; font-size: 13.5px; line-height: 1.55; font-weight: 700; color: #333a44; }
+    .help-body h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 900; color: #171a1f; }
+    .help-body ul { margin: 0; padding-left: 2px; list-style: none; }
+    .help-body li { margin: 4px 0; }
 
     .card.before-card {
       background: #ffffff;
@@ -1171,6 +1175,7 @@
         <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
         <button class="icon-btn" id="musicBtn" aria-label="Next music track">🎵</button>
         <button class="icon-btn" id="vibeBtn" aria-label="Vibrate">📳</button>
+        <button class="icon-btn" id="helpBtn" aria-label="Help">❓</button>
         <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
       </div>
     </header>
@@ -1265,7 +1270,17 @@
         <div class="mode-grid" id="modeGrid"></div>
         <button class="big-btn ghost" id="resumeBtn" style="display:none;"></button>
         <button class="big-btn ghost" id="hubMusicBtn">🎵</button>
+        <button class="big-btn ghost" id="hubHelpBtn">❓</button>
         <button class="big-btn ghost" id="hubSettingsBtn">⚙️</button>
+      </div>
+    </div>
+
+    <!-- 玩法說明面板 -->
+    <div class="overlay" id="helpOverlay">
+      <div class="card wide">
+        <h2 style="margin:4px 0 8px;font-size:22px;font-weight:900;" id="helpTitle">❓</h2>
+        <div class="help-body" id="helpBody"></div>
+        <button class="big-btn primary" id="helpCloseBtn" style="margin-top:14px;"></button>
       </div>
     </div>
 
@@ -1471,6 +1486,7 @@
           adDouble: '🎬 看廣告鑒定加碼 (x2~x3)', adClaimed: '✓ 已領取 +{n}',
           adCrit: '💎 鑒定暴擊 x{m}！額外 +{n}',
           nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', musicLabel: '🎵 背景音樂', musicVolLabel: '🎚️ 音樂音量', bgm_0: '奶油泡泡', bgm_1: '雨天 Lo-fi', bgm_2: '木琴晨光', bgm_3: '午後爵士', bgm_4: '泡沫電子', bgm_5: '星空搖籃', onLabel: '開', offLabel: '關', hapticNote: '📱 震感說明：網頁版用音效+畫面微震做反饋（抖動強度可調）；iPhone 馬達真震需上小遊戲平台後開啟。',
+          helpTitle: '❓ 玩法說明', helpBtn: '❓ 玩法說明', helpHtml: `<h3>🎮 五個模式</h3><ul><li>🧼 經典深洗：12 步洗完整張毯，拿 S/A/B/C 評分</li><li>⏱ 60秒限時：5 步搶洗，時間到看完成度</li><li>🎁 盲盒地毯：圖案藏起來，洗開才揭曉</li><li>💬 客戶劇情：洗出彩蛋觸發反轉對話</li><li>🌊 自由解壓：無目標，隨便潑髒隨便洗</li></ul><h3>🧼 12 步流程</h3><ul><li>刮厚泥 → 預洗 → 打泡 → 浸泡 → 刷洗 → 沖洗 → 定點搓 → 二次打泡 → 精刷 → 最終沖洗 → 吸干 → 檢查補洗。洗夠了會亮「✅ 下一步」，點了才跳；按住不動工具也會持續運行。</li></ul><h3>🛠 工具欄（跟著步驟用）</h3><ul><li>🪚 刮泥板：第1步刮厚泥，要大幅滑動</li><li>🚿 預洗槍：第2步沖鬆散泥層</li><li>🫧 打泡機：第3、8步塗滿泡沫</li><li>🔵 清洗機：第5、9步刷洗（藍色圓盤）</li><li>💦 高壓沖：第6、10步沖走泡沫</li><li>🎯 定點刷：第7步畫圈搓頑固污漬、第12步補洗死角</li><li>🧽 吸水扒：第11步吸干水膜</li></ul><h3>🔝 頂欄圖標</h3><ul><li>🏠 回模式選單　🪙 金幣（升級用）　🌐 切換語言</li><li>🔊 音效開關　🎵 切下一首音樂　📳 震感開關　⚙️ 設置　❓ 本說明</li><li>🔥 連擊倍率：連續清洗漲，停下會掉</li><li>🎬 30s渦輪：看模擬廣告，30 秒工具變大變強</li><li>💡 黃格子：還沒洗到的地方（設置裡可關）</li></ul><h3>⬆ 升級（花金幣，最高 Lv.8）</h3><ul><li>寬度：工具覆蓋範圍變大</li><li>水壓：清洗威力變強</li><li>收益：每單賺更多金幣</li><li>泡沫色：換泡沫皮膚（80/110/220 金幣，純好看）</li><li>升級費：40 金幣起，每級 +35</li></ul><h3>🎁 彩蛋・評分・廣告</h3><ul><li>每張毯藏一個彩蛋，洗到會彈出並給獎金</li><li>⭐ S 最好，其次 A/B/C，看完成度和效率</li><li>🎬 看廣告得獎勵：雙倍結算/渦輪/跳過浸泡/限時+15秒（目前是模擬廣告，不用真看）</li><li>👟 地毯邊的白色靴子只是裝飾，是「你站在毯邊洗」的第一人稱視角，沒有功能</li></ul>`,
           timedTitle: '60 秒時間到！', timedSub: '完成度 {pct}% · 評分 {rank}',
           timedRevive: '🎬 看廣告 +15s 衝刺', timedRetry: '重挑戰 60s',
           langTitle: '🌐 切換語言', langSub: '所有文字即時更新並本地記憶', close: '關閉',
@@ -1572,6 +1588,7 @@
           adDouble: '🎬 看广告鉴定加码 (x2~x3)', adClaimed: '✓ 已领取 +{n}',
           adCrit: '💎 鉴定暴击 x{m}！额外 +{n}',
           nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', musicLabel: '🎵 背景音乐', musicVolLabel: '🎚️ 音乐音量', bgm_0: '奶油泡泡', bgm_1: '雨天 Lo-fi', bgm_2: '木琴晨光', bgm_3: '午后爵士', bgm_4: '泡沫电子', bgm_5: '星空摇篮', onLabel: '开', offLabel: '关', hapticNote: '📱 震感说明：网页版用音效+画面微震做反馈（抖动强度可调）；iPhone 马达真震需上小游戏平台后开启。',
+          helpTitle: '❓ 玩法说明', helpBtn: '❓ 玩法说明', helpHtml: `<h3>🎮 五个模式</h3><ul><li>🧼 经典深洗：12 步洗完整张毯，拿 S/A/B/C 评分</li><li>⏱ 60秒限时：5 步抢洗，时间到看完成度</li><li>🎁 盲盒地毯：图案藏起来，洗开才揭晓</li><li>💬 客户剧情：洗出彩蛋触发反转对话</li><li>🌊 自由解压：无目标，随便泼脏随便洗</li></ul><h3>🧼 12 步流程</h3><ul><li>刮厚泥 → 预洗 → 打泡 → 浸泡 → 刷洗 → 冲洗 → 定点搓 → 二次打泡 → 精刷 → 最终冲洗 → 吸干 → 检查补洗。洗够了会亮「✅ 下一步」，点了才跳；按住不动工具也会持续运行。</li></ul><h3>🛠 工具栏（跟着步骤用）</h3><ul><li>🪚 刮泥板：第1步刮厚泥，要大幅滑动</li><li>🚿 预洗枪：第2步冲松散泥层</li><li>🫧 打泡机：第3、8步涂满泡沫</li><li>🔵 清洗机：第5、9步刷洗（蓝色圆盘）</li><li>💦 高压冲：第6、10步冲走泡沫</li><li>🎯 定点刷：第7步画圈搓顽固污渍、第12步补洗死角</li><li>🧽 吸水扒：第11步吸干水膜</li></ul><h3>🔝 顶栏图标</h3><ul><li>🏠 回模式菜单　🪙 金币（升级用）　🌐 切换语言</li><li>🔊 音效开关　🎵 切下一首音乐　📳 震感开关　⚙️ 设置　❓ 本说明</li><li>🔥 连击倍率：连续清洗涨，停下会掉</li><li>🎬 30s涡轮：看模拟广告，30 秒工具变大变强</li><li>💡 黄格子：还没洗到的地方（设置里可关）</li></ul><h3>⬆ 升级（花金币，最高 Lv.8）</h3><ul><li>宽度：工具覆盖范围变大</li><li>水压：清洗威力变强</li><li>收益：每单赚更多金币</li><li>泡沫色：换泡沫皮肤（80/110/220 金币，纯好看）</li><li>升级费：40 金币起，每级 +35</li></ul><h3>🎁 彩蛋・评分・广告</h3><ul><li>每张毯藏一个彩蛋，洗到会弹出并给奖金</li><li>⭐ S 最好，其次 A/B/C，看完成度和效率</li><li>🎬 看广告得奖励：双倍结算/涡轮/跳过浸泡/限时+15秒（目前是模拟广告，不用真看）</li><li>👟 地毯边的白色靴子只是装饰，是「你站在毯边洗」的第一人称视角，没有功能</li></ul>`,
           timedTitle: '60 秒时间到！', timedSub: '完成度 {pct}% · 评分 {rank}',
           timedRevive: '🎬 看广告 +15s 冲刺', timedRetry: '重挑战 60s',
           langTitle: '🌐 切换语言', langSub: '所有文字实时更新并本地记忆', close: '关闭',
@@ -1673,6 +1690,7 @@
           adDouble: '🎬 Ad Appraisal (x2–x3)', adClaimed: '✓ Claimed +{n}',
           adCrit: '💎 Crit x{m}! Bonus +{n}',
           nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', musicLabel: '🎵 Music', musicVolLabel: '🎚️ Music vol', bgm_0: 'Creamy Bubbles', bgm_1: 'Rainy Lo-fi', bgm_2: 'Marimba Morning', bgm_3: 'Afternoon Jazz', bgm_4: 'Foam Electro', bgm_5: 'Starry Lullaby', onLabel: 'On', offLabel: 'Off', hapticNote: '📱 Feedback: web version uses sound + screen shake (adjustable). Real iPhone motor haptics will come with the mini-game platform version.',
+          helpTitle: '❓ How to Play', helpBtn: '❓ How to Play', helpHtml: `<h3>🎮 Five Modes</h3><ul><li>🧼 Deep Wash: full 12-step wash, S/A/B/C rank</li><li>⏱ 60s Rush: 5 quick steps against the clock</li><li>🎁 Blind Box: pattern hidden until washed open</li><li>💬 Story: uncover a hidden item for a twist chat</li><li>🌊 Sandbox: no goal, mess it up and wash freely</li></ul><h3>🧼 12 Steps</h3><ul><li>Scrape → Pre-wash → Foam → Soak → Scrub → Rinse → Spot-scrub → Foam again → Fine scrub → Final rinse → Dry → Inspect. When a step is clean enough, tap ✅ Next. Holding still also keeps the tool running.</li></ul><h3>🛠 Tools (follow the step)</h3><ul><li>🪚 Scraper: step 1, big sweeping strokes</li><li>🚿 Pre-Jet: step 2, rinse loose mud</li><li>🫧 Foamer: steps 3 & 8, coat with foam</li><li>🔵 Scrubber: steps 5 & 9 (blue disc)</li><li>💦 Pressure Jet: steps 6 & 10, rinse foam off</li><li>🎯 Spot Brush: step 7 scrub in circles, step 12 touch-ups</li><li>🧽 Squeegee: step 11, dry the rug</li></ul><h3>🔝 Top Bar Icons</h3><ul><li>🏠 Modes　🪙 Coins (for upgrades)　🌐 Language</li><li>🔊 Sound　🎵 Next song　📳 Vibration　⚙️ Settings　❓ This help</li><li>🔥 Combo: grows while you keep washing</li><li>🎬 30s Turbo: watch a simulated ad for a bigger, stronger tool</li><li>💡 Yellow cells: spots not washed yet (can hide in Settings)</li></ul><h3>⬆ Upgrades (coins, max Lv.8)</h3><ul><li>Width: bigger tool coverage</li><li>Power: stronger cleaning</li><li>Value: earn more coins per job</li><li>Foam color: skins for 80/110/220 coins, looks only</li><li>Cost: from 40 coins, +35 per level</li></ul><h3>🎁 Eggs, Rank & Ads</h3><ul><li>Each rug hides one item; washing it out pays a bonus</li><li>⭐ S is best, then A/B/C, based on coverage and speed</li><li>🎬 Rewarded ads: double pay / turbo / skip soak / +15s (simulated for now)</li><li>👟 The white boots by the rug are just decoration — your first-person view, no function</li></ul>`,
           timedTitle: "Time's Up!", timedSub: '{pct}% Clean · Rank {rank}',
           timedRevive: '🎬 Ad +15s Push', timedRetry: 'Retry 60s',
           langTitle: '🌐 Language', langSub: 'Instant switch & saved locally', close: 'Close',
@@ -1774,6 +1792,7 @@
           adDouble: '🎬 広告で鑑定倍増 (2〜3倍)', adClaimed: '✓ 受取済 +{n}',
           adCrit: '💎 鑑定大当たり x{m}！+{n}',
           nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', musicLabel: '🎵 BGM', musicVolLabel: '🎚️ 音楽音量', bgm_0: 'クリーム泡', bgm_1: '雨の日Lo-fi', bgm_2: '木琴の朝', bgm_3: '午後のジャズ', bgm_4: '泡エレクトロ', bgm_5: '星空の子守歌', onLabel: 'オン', offLabel: 'オフ', hapticNote: '📱 フィードバック：Web版は音と画面の揺れ（調整可）で表現します。iPhoneの実振動はミニゲーム版で対応予定です。',
+          helpTitle: '❓ 遊び方', helpBtn: '❓ 遊び方', helpHtml: `<h3>🎮 5つのモード</h3><ul><li>🧼 徹底洗浄：12ステップで洗い切り、S/A/B/C評価</li><li>⏱ 60秒チャレンジ：5ステップを時間内に</li><li>🎁 ブラインド：柄は洗うまで秘密</li><li>💬 ストーリー：隠しアイテムで反転会話</li><li>🌊 フリー：目標なし、自由に汚して洗う</li></ul><h3>🧼 12ステップ</h3><ul><li>泥かき → 予洗い → 泡 → 浸け置き → ブラシ → すすぎ → 部分こすり → 再泡 → 仕上げブラシ → 最終すすぎ → 吸水 → 点検。十分洗えたら✅次へをタップ。押しっぱなしでも道具は動き続けます。</li></ul><h3>🛠 道具（ステップに合わせて）</h3><ul><li>🪚 スクレーパー：第1、大きく滑らせる</li><li>🚿 予洗いジェット：第2、緩い泥を流す</li><li>🫧 泡マシン：第3・8、泡を塗る</li><li>🔵 洗浄機：第5・9（青い円盤）</li><li>💦 高圧ジェット：第6・10、泡を流す</li><li>🎯 部分ブラシ：第7円を描いてこする、第12仕上げ</li><li>🧽 スクイージー：第11、水分を吸う</li></ul><h3>🔝 上部アイコン</h3><ul><li>🏠 モード　🪙 コイン（強化用）　🌐 言語</li><li>🔊 音　🎵 次の曲　📳 振動　⚙️ 設定　❓ この説明</li><li>🔥 コンボ：洗い続けると上昇</li><li>🎬 30秒ターボ：模擬広告で道具が大きく強く</li><li>💡 黄色マス：未洗浄の場所（設定で非表示可）</li></ul><h3>⬆ 強化（コイン、最大Lv.8）</h3><ul><li>幅：道具の範囲が広がる</li><li>水圧：洗浄力が上がる</li><li>収益：1件で稼げるコイン増</li><li>泡の色：スキン80/110/220コイン、見た目だけ</li><li>費用：40コインから、レベル毎+35</li></ul><h3>🎁 隠し・評価・広告</h3><ul><li>各ラグに隠しアイテム、掘り出すとボーナス</li><li>⭐ Sが最高、次にA/B/C</li><li>🎬 広告報酬：報酬2倍/ターボ/浸け置き省略/+15秒（現在は模擬）</li><li>👟 白いブーツは飾りです。一人称視点の演出で機能はありません</li></ul>`,
           timedTitle: '60秒終了！', timedSub: '{pct}% · 評価 {rank}',
           timedRevive: '🎬 広告 +15秒延長', timedRetry: 'もう一度60s',
           langTitle: '🌐 言語切替', langSub: '即時反映＆自動保存', close: '閉じる',
@@ -1875,6 +1894,7 @@
           adDouble: '🎬 광고 감정 배수 (2~3배)', adClaimed: '✓ 수령 +{n}',
           adCrit: '💎 대박 x{m}! 추가 +{n}',
           nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', musicLabel: '🎵 배경음악', musicVolLabel: '🎚️ 음악 음량', bgm_0: '크림 버블', bgm_1: '비 오는 로파이', bgm_2: '마림바 아침', bgm_3: '오후 재즈', bgm_4: '폼 일렉트로', bgm_5: '별빛 자장가', onLabel: '켬', offLabel: '끔', hapticNote: '📱 피드백: 웹 버전은 소리와 화면 흔들림(조절 가능)으로 표현합니다. iPhone 실제 진동은 미니게임 버전에서 지원 예정입니다.',
+          helpTitle: '❓ 플레이 방법', helpBtn: '❓ 플레이 방법', helpHtml: `<h3>🎮 다섯 가지 모드</h3><ul><li>🧼 딥워시: 12단계로 끝까지, S/A/B/C 등급</li><li>⏱ 60초 러시: 5단계를 시간 안에</li><li>🎁 블라인드: 씻기 전엔 무늬 비밀</li><li>💬 스토리: 숨은 아이템으로 반전 대화</li><li>🌊 자유 모드: 목표 없이 마음대로</li></ul><h3>🧼 12단계</h3><ul><li>진흙 긁기 → 예비 세척 → 거품 → 불리기 → 문지르기 → 헹굼 → 부분 문지르기 → 다시 거품 → 마무리 문지르기 → 최종 헹굼 → 물기 제거 → 점검. 충분히 씻으면 ✅ 다음을 누르세요. 가만히 눌러도 도구는 계속 작동합니다.</li></ul><h3>🛠 도구 (단계에 맞춰)</h3><ul><li>🪚 스크레이퍼: 1단계, 크게 밀기</li><li>🚿 예비 제트: 2단계, 느슨한 진흙 헹굼</li><li>🫧 거품기: 3·8단계, 거품 바르기</li><li>🔵 세척기: 5·9단계 (파란 원판)</li><li>💦 고압 제트: 6·10단계, 거품 헹굼</li><li>🎯 부분 브러시: 7단계 원 그리며 문지르기, 12단계 마무리</li><li>🧽 스퀴지: 11단계, 물기 제거</li></ul><h3>🔝 상단 아이콘</h3><ul><li>🏠 모드　🪙 코인(강화용)　🌐 언어</li><li>🔊 소리　🎵 다음 곡　📳 진동　⚙️ 설정　❓ 이 설명</li><li>🔥 콤보: 계속 씻으면 상승</li><li>🎬 30초 터보: 모의 광고로 도구가 커지고 강해짐</li><li>💡 노란 칸: 아직 안 씻은 곳 (설정에서 숨기기 가능)</li></ul><h3>⬆ 강화 (코인, 최대 Lv.8)</h3><ul><li>너비: 도구 범위 확대</li><li>수압: 세척력 강화</li><li>수익: 건당 코인 증가</li><li>거품 색: 스킨 80/110/220 코인, 외형만</li><li>비용: 40코인부터, 레벨당 +35</li></ul><h3>🎁 숨은 아이템·등급·광고</h3><ul><li>러그마다 숨은 아이템, 파내면 보너스</li><li>⭐ S가 최고, 그다음 A/B/C</li><li>🎬 광고 보상: 보상 2배/터보/불리기 건너뛰기/+15초 (현재 모의)</li><li>👟 흰 부츠는 장식입니다. 1인칭 시점 연출로 기능은 없습니다</li></ul>`,
           timedTitle: '60초 종료!', timedSub: '{pct}% · 등급 {rank}',
           timedRevive: '🎬 광고 +15초 연장', timedRetry: '60초 재도전',
           langTitle: '🌐 언어 설정', langSub: '즉시 반영 & 자동 저장', close: '닫기',
@@ -2026,7 +2046,8 @@
           musicTrack: 0,
           musicLevel: 60,
           unlockedSkins: ['white'],
-          activeSkin: 'white'
+          activeSkin: 'white',
+          helpSeen: false
         };
       }
 
@@ -2058,7 +2079,8 @@
             musicTrack: Number.isFinite(d.musicTrack) ? Math.min(5, Math.max(0, Math.floor(d.musicTrack))) : 0,
             musicLevel: Number.isFinite(d.musicLevel) ? Math.min(100, Math.max(0, Math.round(d.musicLevel))) : 60,
             unlockedSkins: skins,
-            activeSkin: skins.includes(d.activeSkin) ? d.activeSkin : 'white'
+            activeSkin: skins.includes(d.activeSkin) ? d.activeSkin : 'white',
+            helpSeen: d.helpSeen === true
           };
         } catch (e) {
           return fb;
@@ -2529,6 +2551,7 @@
         shakeSlider: $('shakeSlider'),
         shakeVal: $('shakeVal'),
         settingsBtn: $('settingsBtn'),
+        helpBtn: $('helpBtn'), hubHelpBtn: $('hubHelpBtn'), helpOverlay: $('helpOverlay'), helpTitle: $('helpTitle'), helpBody: $('helpBody'), helpCloseBtn: $('helpCloseBtn'),
         settingsOpenBtn: $('settingsOpenBtn'),
         hubSettingsBtn: $('hubSettingsBtn'),
         settingsOverlay: $('settingsOverlay'),
@@ -2732,6 +2755,10 @@
         pointerIn: false,
         pointerX: 360,
         pointerY: 360,
+        smoothX: 360,
+        smoothY: 360,
+        pointerInRug: false,
+        holdAccum: 0,
         rugX: 240,
         rugY: 280,
         prevRugX: 240,
@@ -4056,7 +4083,8 @@
         }
       }
 
-      function applyToolStroke(rx, ry, dx, dy) {
+      function applyToolStroke(rx, ry, dx, dy, scale) {
+        scale = (typeof scale === 'number' && scale > 0) ? scale : 1;
         if (!state.hasStarted || isAnyModalOpen()) return;
         const dist = Math.hypot(dx, dy);
         const st = currentStepObj();
@@ -4064,7 +4092,7 @@
 
         // 靜置浸泡時點爆泡沫加速軟化
         if (!isSandbox && st && st.id === 'soak') {
-          state.soakLeft = Math.max(0, state.soakLeft - 0.14);
+          state.soakLeft = Math.max(0, state.soakLeft - 0.14 * scale);
           spawnParticle(rx, ry, '#ffffff', 6 + Math.random() * 5, (Math.random() - 0.5) * 90, -50 - Math.random() * 60, 0.35);
           triggerHaptic('jet');
           return;
@@ -4087,7 +4115,7 @@
         }
 
         const r = toolRadiusRug();
-        const pwr = toolPowerMul() * eff;
+        const pwr = toolPowerMul() * eff * scale;
         const skin = getActiveSkin();
         const ds = DIRT_STYLES[state.dirtId] || DIRT_STYLES.mud;
 
@@ -4334,8 +4362,8 @@
 
       function drawFirstPersonTool(ctx) {
         if (!state.pointerIn && !state.pointerDown) return;
-        const x = state.pointerX;
-        const y = state.pointerY;
+        const x = state.smoothX;
+        const y = state.smoothY;
         const tNow = performance.now();
         const wobble = state.toolActive ? Math.sin(tNow * 0.045) * 3 : 0;
         const sc = Math.max(0.75, Math.min(1.25, view.w / 620)) * (state.turboTimer > 0 ? 1.24 : 1);
@@ -4598,6 +4626,26 @@
           }
         }
 
+        // 工具平滑跟隨（插值，消除跳幀頓挫）
+        const lerpK = 1 - Math.exp(-dt * 20);
+        state.smoothX += (state.pointerX - state.smoothX) * lerpK;
+        state.smoothY += (state.pointerY - state.smoothY) * lerpK;
+        // 按住持續運行：手指靜止時工具在當前位置按時間累積持續生效
+        if (state.pointerDown && state.hasStarted && !isAnyModalOpen()) {
+          if (state.pointerInRug) {
+            state.toolActive = true;
+            state.holdAccum += dt;
+            while (state.holdAccum >= 0.06) {
+              state.holdAccum -= 0.06;
+              applyToolStroke(state.rugX, state.rugY, 0, 0, 0.35);
+            }
+            updateToolAudio(true, state.tool, 4, toolPowerMul());
+          } else {
+            state.toolActive = false;
+            state.holdAccum = 0;
+            updateToolAudio(false, state.tool, 0, 0);
+          }
+        }
         renderMain(now);
         requestAnimationFrame(loop);
       }
@@ -4606,7 +4654,7 @@
       // 13. 模式開局、結算 BEFORE/AFTER 對照、反轉劇情與激勵廣告接口
       // ============================================================
       function isAnyModalOpen() {
-        return ['homeOverlay','beforeOverlay','twistOverlay','winOverlay','timedOverOverlay','skinOverlay','langOverlay','adOverlay']
+        return ['homeOverlay','beforeOverlay','twistOverlay','winOverlay','timedOverOverlay','skinOverlay','langOverlay','adOverlay','helpOverlay','settingsOverlay']
           .some((id) => $(id).classList.contains('show'));
       }
 
@@ -4619,7 +4667,7 @@
       }
 
       function closeAllOverlays() {
-        ['homeOverlay','beforeOverlay','twistOverlay','winOverlay','timedOverOverlay','skinOverlay','langOverlay','adOverlay']
+        ['homeOverlay','beforeOverlay','twistOverlay','winOverlay','timedOverOverlay','skinOverlay','langOverlay','adOverlay','helpOverlay','settingsOverlay']
           .forEach((id) => $(id).classList.remove('show'));
       }
 
@@ -4982,6 +5030,10 @@
         dom.soundBtn.textContent = (!save.soundOn || save.volumeLevel === 0) ? '🔇' : '🔊';
         dom.vibeBtn.classList.toggle('muted', !save.vibeOn || save.shakeLevel === 0);
         dom.settingsTitle.textContent = t('settingsTitle');
+        dom.helpTitle.textContent = t('helpTitle');
+        dom.hubHelpBtn.textContent = t('helpBtn');
+        dom.helpCloseBtn.textContent = t('close');
+        if (dom.helpBody.dataset.lang !== save.lang) { dom.helpBody.dataset.lang = save.lang; dom.helpBody.innerHTML = t('helpHtml'); }
         dom.settingsOpenBtn.textContent = t('settingsBtn');
         dom.hubSettingsBtn.textContent = t('settingsBtn');
         dom.settingsCloseBtn.textContent = t('close');
@@ -5109,6 +5161,7 @@
         state.pointerX = sx;
         state.pointerY = sy;
         state.pointerIn = true;
+        if (!isMove) { state.smoothX = sx; state.smoothY = sy; state.holdAccum = 0; }
 
         const rPos = screenToRug(sx, sy);
         if (!isMove) {
@@ -5119,6 +5172,7 @@
         }
         state.rugX = rPos.x;
         state.rugY = rPos.y;
+        state.pointerInRug = !!rPos.inside;
 
         if (state.pointerDown && rPos.inside && !isAnyModalOpen()) {
           state.hintDismissed = true;
@@ -5157,7 +5211,7 @@
       };
       dom.canvasWrap.addEventListener('pointerup', stopPointer);
       dom.canvasWrap.addEventListener('pointercancel', stopPointer);
-      dom.canvasWrap.addEventListener('pointerleave', () => { state.pointerIn = false; stopPointer(); });
+      dom.canvasWrap.addEventListener('pointerleave', () => { state.pointerIn = false; state.pointerInRug = false; });
 
       // 防止 iOS 雙指縮放與長按滾動
       document.addEventListener('touchmove', (e) => {
@@ -5227,6 +5281,12 @@
       dom.settingsOpenBtn.onclick = openSettings;
       dom.hubSettingsBtn.onclick = openSettings;
       dom.settingsCloseBtn.onclick = () => { playClick(); dom.settingsOverlay.classList.remove('show'); };
+      const openHelp = () => { playClick(); updateHUD(); dom.helpOverlay.classList.add('show'); if (!save.helpSeen) { save.helpSeen = true; persistSave(); } };
+      dom.helpBtn.onclick = openHelp;
+      dom.hubHelpBtn.onclick = openHelp;
+      dom.helpCloseBtn.onclick = () => { playClick(); dom.helpOverlay.classList.remove('show'); };
+      dom.helpOverlay.addEventListener('click', (e) => { if (e.target === dom.helpOverlay) dom.helpOverlay.classList.remove('show'); });
+      if (!save.helpSeen) setTimeout(() => { if (!save.helpSeen) openHelp(); }, 600);
       dom.settingsOverlay.addEventListener('click', (e) => {
         if (e.target === dom.settingsOverlay) dom.settingsOverlay.classList.remove('show');
       });
