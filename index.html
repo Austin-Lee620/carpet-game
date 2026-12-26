@@ -393,6 +393,12 @@
     .set-switch .track::after { content: ''; position: absolute; top: 2px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #171a1f; transition: left .15s; }
     .set-switch input:checked + .track { background: #35c759; }
     .set-switch input:checked + .track::after { left: 29px; }
+    .bgm-nav-btn { flex: none; width: 44px; height: 40px; border-radius: 12px; border: 2.5px solid #171a1f; background: #fff; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #171a1f; touch-action: manipulation; }
+    .bgm-nav-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #171a1f; }
+    .bgm-track-name { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 900; color: #0f4ea0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bgm-list { display: flex; flex-wrap: wrap; gap: 8px; margin: -2px 0 12px; }
+    .bgm-chip { flex: 1 1 30%; padding: 9px 4px; border-radius: 12px; border: 2.5px solid #171a1f; background: #fff; font-size: 13px; font-weight: 900; color: #2b333d; cursor: pointer; touch-action: manipulation; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bgm-chip.active { background: linear-gradient(180deg,#ffe566,#ffbe1a); }
     .set-note { font-size: 12px; font-weight: 700; color: #5a6672; line-height: 1.5; margin: 2px 2px 12px; text-align: left; }
     /* iOS Taptic switch 覆蓋層已停用：原生 switch 在 iPhone Safari 會劫持觸控拖動，
        導致地毯/按鈕點不動（iPad 無此問題）。玩法優先，覆蓋層一律不攔截事件。 */
@@ -1163,6 +1169,7 @@
         <div class="pill coin-pill">🪙 <span id="coinCount">0</span></div>
         <button class="icon-btn lang-btn" id="langBtn" aria-label="Language">🌐 <span id="langCode">繁</span></button>
         <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
+        <button class="icon-btn" id="musicBtn" aria-label="Next music track">🎵</button>
         <button class="icon-btn" id="vibeBtn" aria-label="Vibrate">📳</button>
         <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
       </div>
@@ -1257,6 +1264,7 @@
         <div class="lang-row" id="hubLangRow"></div>
         <div class="mode-grid" id="modeGrid"></div>
         <button class="big-btn ghost" id="resumeBtn" style="display:none;"></button>
+        <button class="big-btn ghost" id="hubMusicBtn">🎵</button>
         <button class="big-btn ghost" id="hubSettingsBtn">⚙️</button>
       </div>
     </div>
@@ -1279,6 +1287,22 @@
           <span class="set-label" id="hintToggleLabel" style="flex:1;">💡</span>
           <span class="set-val" id="hintToggleVal"></span>
           <label class="set-switch"><input type="checkbox" id="hintToggle" checked aria-label="Residue hint"><span class="track"></span></label>
+        </div>
+        <div class="set-row">
+          <span class="set-label" id="musicLabel" style="flex:1;">🎵</span>
+          <span class="set-val" id="musicToggleVal"></span>
+          <label class="set-switch"><input type="checkbox" id="musicToggle" checked aria-label="Background music"><span class="track"></span></label>
+        </div>
+        <div class="set-row">
+          <button class="bgm-nav-btn" id="bgmPrevBtn" aria-label="Previous track">⏮</button>
+          <span class="bgm-track-name" id="bgmTrackName">🎵</span>
+          <button class="bgm-nav-btn" id="bgmNextBtn" aria-label="Next track">⏭</button>
+        </div>
+        <div class="bgm-list" id="bgmList"></div>
+        <div class="set-row">
+          <span class="set-label" id="musicVolLabel">🎚️</span>
+          <input type="range" class="set-slider" id="musicSlider" min="0" max="100" step="5" value="60" aria-label="Music volume">
+          <span class="set-val" id="musicVal">60%</span>
         </div>
         <p class="set-note" id="hapticNote"></p>
         <button class="big-btn ghost" id="settingsCloseBtn"></button>
@@ -1446,7 +1470,7 @@
           sumBase: '基礎工資', sumEgg: '彩蛋獎勵', sumCombo: '連擊與效率', sumTotal: '總收益',
           adDouble: '🎬 看廣告鑒定加碼 (x2~x3)', adClaimed: '✓ 已領取 +{n}',
           adCrit: '💎 鑒定暴擊 x{m}！額外 +{n}',
-          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', onLabel: '開', offLabel: '關', hapticNote: '📱 震感說明：網頁版用音效+畫面微震做反饋（抖動強度可調）；iPhone 馬達真震需上小遊戲平台後開啟。',
+          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', musicLabel: '🎵 背景音樂', musicVolLabel: '🎚️ 音樂音量', bgm_0: '奶油泡泡', bgm_1: '雨天 Lo-fi', bgm_2: '木琴晨光', bgm_3: '午後爵士', bgm_4: '泡沫電子', bgm_5: '星空搖籃', onLabel: '開', offLabel: '關', hapticNote: '📱 震感說明：網頁版用音效+畫面微震做反饋（抖動強度可調）；iPhone 馬達真震需上小遊戲平台後開啟。',
           timedTitle: '60 秒時間到！', timedSub: '完成度 {pct}% · 評分 {rank}',
           timedRevive: '🎬 看廣告 +15s 衝刺', timedRetry: '重挑戰 60s',
           langTitle: '🌐 切換語言', langSub: '所有文字即時更新並本地記憶', close: '關閉',
@@ -1547,7 +1571,7 @@
           sumBase: '基础工资', sumEgg: '彩蛋奖励', sumCombo: '连击与效率', sumTotal: '总收益',
           adDouble: '🎬 看广告鉴定加码 (x2~x3)', adClaimed: '✓ 已领取 +{n}',
           adCrit: '💎 鉴定暴击 x{m}！额外 +{n}',
-          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', onLabel: '开', offLabel: '关', hapticNote: '📱 震感说明：网页版用音效+画面微震做反馈（抖动强度可调）；iPhone 马达真震需上小游戏平台后开启。',
+          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', musicLabel: '🎵 背景音乐', musicVolLabel: '🎚️ 音乐音量', bgm_0: '奶油泡泡', bgm_1: '雨天 Lo-fi', bgm_2: '木琴晨光', bgm_3: '午后爵士', bgm_4: '泡沫电子', bgm_5: '星空摇篮', onLabel: '开', offLabel: '关', hapticNote: '📱 震感说明：网页版用音效+画面微震做反馈（抖动强度可调）；iPhone 马达真震需上小游戏平台后开启。',
           timedTitle: '60 秒时间到！', timedSub: '完成度 {pct}% · 评分 {rank}',
           timedRevive: '🎬 看广告 +15s 冲刺', timedRetry: '重挑战 60s',
           langTitle: '🌐 切换语言', langSub: '所有文字实时更新并本地记忆', close: '关闭',
@@ -1648,7 +1672,7 @@
           sumBase: 'Base Pay', sumEgg: 'Easter Egg', sumCombo: 'Combo & Skill', sumTotal: 'Total Earned',
           adDouble: '🎬 Ad Appraisal (x2–x3)', adClaimed: '✓ Claimed +{n}',
           adCrit: '💎 Crit x{m}! Bonus +{n}',
-          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', onLabel: 'On', offLabel: 'Off', hapticNote: '📱 Feedback: web version uses sound + screen shake (adjustable). Real iPhone motor haptics will come with the mini-game platform version.',
+          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', musicLabel: '🎵 Music', musicVolLabel: '🎚️ Music vol', bgm_0: 'Creamy Bubbles', bgm_1: 'Rainy Lo-fi', bgm_2: 'Marimba Morning', bgm_3: 'Afternoon Jazz', bgm_4: 'Foam Electro', bgm_5: 'Starry Lullaby', onLabel: 'On', offLabel: 'Off', hapticNote: '📱 Feedback: web version uses sound + screen shake (adjustable). Real iPhone motor haptics will come with the mini-game platform version.',
           timedTitle: "Time's Up!", timedSub: '{pct}% Clean · Rank {rank}',
           timedRevive: '🎬 Ad +15s Push', timedRetry: 'Retry 60s',
           langTitle: '🌐 Language', langSub: 'Instant switch & saved locally', close: 'Close',
@@ -1749,7 +1773,7 @@
           sumBase: '基本報酬', sumEgg: 'お宝ボーナス', sumCombo: 'コンボ効率', sumTotal: '合計報酬',
           adDouble: '🎬 広告で鑑定倍増 (2〜3倍)', adClaimed: '✓ 受取済 +{n}',
           adCrit: '💎 鑑定大当たり x{m}！+{n}',
-          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', onLabel: 'オン', offLabel: 'オフ', hapticNote: '📱 フィードバック：Web版は音と画面の揺れ（調整可）で表現します。iPhoneの実振動はミニゲーム版で対応予定です。',
+          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', musicLabel: '🎵 BGM', musicVolLabel: '🎚️ 音楽音量', bgm_0: 'クリーム泡', bgm_1: '雨の日Lo-fi', bgm_2: '木琴の朝', bgm_3: '午後のジャズ', bgm_4: '泡エレクトロ', bgm_5: '星空の子守歌', onLabel: 'オン', offLabel: 'オフ', hapticNote: '📱 フィードバック：Web版は音と画面の揺れ（調整可）で表現します。iPhoneの実振動はミニゲーム版で対応予定です。',
           timedTitle: '60秒終了！', timedSub: '{pct}% · 評価 {rank}',
           timedRevive: '🎬 広告 +15秒延長', timedRetry: 'もう一度60s',
           langTitle: '🌐 言語切替', langSub: '即時反映＆自動保存', close: '閉じる',
@@ -1850,7 +1874,7 @@
           sumBase: '기본 보상', sumEgg: '보물 보너스', sumCombo: '콤보 효율', sumTotal: '총 수익',
           adDouble: '🎬 광고 감정 배수 (2~3배)', adClaimed: '✓ 수령 +{n}',
           adCrit: '💎 대박 x{m}! 추가 +{n}',
-          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', onLabel: '켬', offLabel: '끔', hapticNote: '📱 피드백: 웹 버전은 소리와 화면 흔들림(조절 가능)으로 표현합니다. iPhone 실제 진동은 미니게임 버전에서 지원 예정입니다.',
+          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', musicLabel: '🎵 배경음악', musicVolLabel: '🎚️ 음악 음량', bgm_0: '크림 버블', bgm_1: '비 오는 로파이', bgm_2: '마림바 아침', bgm_3: '오후 재즈', bgm_4: '폼 일렉트로', bgm_5: '별빛 자장가', onLabel: '켬', offLabel: '끔', hapticNote: '📱 피드백: 웹 버전은 소리와 화면 흔들림(조절 가능)으로 표현합니다. iPhone 실제 진동은 미니게임 버전에서 지원 예정입니다.',
           timedTitle: '60초 종료!', timedSub: '{pct}% · 등급 {rank}',
           timedRevive: '🎬 광고 +15초 연장', timedRetry: '60초 재도전',
           langTitle: '🌐 언어 설정', langSub: '즉시 반영 & 자동 저장', close: '닫기',
@@ -1998,6 +2022,9 @@
           shakeLevel: 45,
           volumeLevel: 80,
           hintOn: true,
+          musicOn: true,
+          musicTrack: 0,
+          musicLevel: 60,
           unlockedSkins: ['white'],
           activeSkin: 'white'
         };
@@ -2027,6 +2054,9 @@
             shakeLevel: Number.isFinite(d.shakeLevel) ? Math.min(100, Math.max(0, Math.round(d.shakeLevel))) : 45,
             volumeLevel: Number.isFinite(d.volumeLevel) ? Math.min(100, Math.max(0, Math.round(d.volumeLevel))) : 80,
             hintOn: typeof d.hintOn === 'boolean' ? d.hintOn : true,
+            musicOn: typeof d.musicOn === 'boolean' ? d.musicOn : true,
+            musicTrack: Number.isFinite(d.musicTrack) ? Math.min(5, Math.max(0, Math.floor(d.musicTrack))) : 0,
+            musicLevel: Number.isFinite(d.musicLevel) ? Math.min(100, Math.max(0, Math.round(d.musicLevel))) : 60,
             unlockedSkins: skins,
             activeSkin: skins.includes(d.activeSkin) ? d.activeSkin : 'white'
           };
@@ -2314,6 +2344,175 @@
       }
 
       // ============================================================
+      // 5b. 原創合成 BGM 歌單（Web Audio 程序生成，零外部資源/無版權旋律）
+      // ============================================================
+      const BGM_TRACKS = [
+        { // 奶油泡泡：輕快撥弦 C 大調五聲
+          bpm: 92, wave: 'triangle', melVol: 0.060, padVol: 0.016, bassVol: 0.045, arpVol: 0.020, hatVol: 0.010, swing: 0, kick: false,
+          chords: [[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],
+          melody: [72,0,76,79, 0,76,72,0, 69,0,72,76, 0,72,69,0, 65,0,69,72, 0,69,65,0, 67,0,71,74, 79,0,76,0]
+        },
+        { // 雨天 Lo-fi：慢速柔和和弦 + 稀疏旋律
+          bpm: 72, wave: 'sine', melVol: 0.055, padVol: 0.022, bassVol: 0.050, arpVol: 0, hatVol: 0.006, swing: 0.12, kick: false,
+          chords: [[45,52,55,59],[41,48,52,57],[48,52,55,59],[43,47,50,55]],
+          melody: [69,0,0,72, 0,0,67,0, 65,0,0,69, 0,64,0,0, 64,0,0,67, 0,0,72,0, 71,0,0,67, 0,0,0,0]
+        },
+        { // 木琴晨光：短促木琴感 + 琶音
+          bpm: 104, wave: 'sine', melVol: 0.070, padVol: 0.010, bassVol: 0.040, arpVol: 0.026, hatVol: 0.012, swing: 0, kick: false, short: true,
+          chords: [[43,47,50,54],[40,43,47,50],[48,52,55,59],[50,54,57,60]],
+          melody: [79,0,74,79, 83,0,79,0, 76,0,71,76, 79,0,76,0, 72,0,76,79, 0,76,72,0, 74,0,78,81, 79,0,0,0]
+        },
+        { // 午後爵士：搖擺節奏 + 行走低音
+          bpm: 96, wave: 'triangle', melVol: 0.052, padVol: 0.014, bassVol: 0.055, arpVol: 0, hatVol: 0.014, swing: 0.22, kick: false, walk: true,
+          chords: [[50,53,57,60],[43,47,50,53],[48,52,55,59],[45,49,52,55]],
+          melody: [74,0,72,69, 0,72,0,0, 71,0,74,0, 69,0,0,67, 64,0,67,71, 0,72,0,0, 73,0,69,0, 64,0,0,0]
+        },
+        { // 泡沫電子：柔和電子琶音 + 輕節拍
+          bpm: 112, wave: 'sawtooth', melVol: 0.034, padVol: 0.012, bassVol: 0.055, arpVol: 0.030, hatVol: 0.016, swing: 0, kick: true, lp: 1600,
+          chords: [[45,48,52,55],[41,45,48,52],[48,52,55,59],[43,47,50,55]],
+          melody: [69,0,72,0, 76,0,72,69, 65,0,69,0, 72,0,69,65, 72,0,76,0, 79,0,76,72, 74,0,71,0, 67,0,0,0]
+        },
+        { // 星空搖籃：音樂盒高音稀疏旋律
+          bpm: 66, wave: 'sine', melVol: 0.050, padVol: 0.018, bassVol: 0.036, arpVol: 0.014, hatVol: 0, swing: 0, kick: false,
+          chords: [[48,52,55,59],[41,45,48,52],[43,47,50,53],[48,52,55,59]],
+          melody: [84,0,0,79, 0,0,76,0, 77,0,0,72, 0,0,0,0, 74,0,0,79, 0,0,76,0, 72,0,0,0, 0,0,0,0]
+        }
+      ];
+      let bgmGain = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmNextTime = 0;
+      let bgmPlaying = false;
+      const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+      function ensureBgmGain() {
+        if (!audioCtx || !masterGain) return false;
+        if (!bgmGain) {
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.9 * (save.musicLevel / 100);
+          bgmGain.connect(masterGain);
+        }
+        return true;
+      }
+      function bgmNote(midi, time, dur, type, vol, lpFreq) {
+        try {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(midiHz(midi), time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), time + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          if (lpFreq) {
+            const f = audioCtx.createBiquadFilter();
+            f.type = 'lowpass'; f.frequency.value = lpFreq;
+            osc.connect(f); f.connect(g);
+          } else {
+            osc.connect(g);
+          }
+          g.connect(bgmGain);
+          osc.start(time);
+          osc.stop(time + dur + 0.05);
+        } catch (e) {}
+      }
+      function bgmHat(time, vol) {
+        try {
+          if (!noiseSrc || !noiseSrc.buffer) return;
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseSrc.buffer;
+          const f = audioCtx.createBiquadFilter();
+          f.type = 'highpass'; f.frequency.value = 7000;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(vol, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+          src.connect(f); f.connect(g); g.connect(bgmGain);
+          src.start(time, Math.random() * 1.5);
+          src.stop(time + 0.06);
+        } catch (e) {}
+      }
+      function bgmKick(time) {
+        try {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(118, time);
+          osc.frequency.exponentialRampToValueAtTime(48, time + 0.11);
+          g.gain.setValueAtTime(0.14, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+          osc.connect(g); g.connect(bgmGain);
+          osc.start(time); osc.stop(time + 0.15);
+        } catch (e) {}
+      }
+      function scheduleBgmStep(step, time) {
+        const tr = BGM_TRACKS[save.musicTrack] || BGM_TRACKS[0];
+        const stepDur = 60 / tr.bpm / 2;
+        const t = time + (tr.swing && step % 2 === 1 ? stepDur * tr.swing : 0);
+        const bar = Math.floor(step / 8) % 4;
+        const chord = tr.chords[bar];
+        const inBar = step % 8;
+        if (inBar === 0) {
+          chord.forEach((m) => bgmNote(m + 12, t, stepDur * 8, 'sine', tr.padVol));
+        }
+        if (tr.walk) {
+          if (inBar % 2 === 0) bgmNote(chord[0] - 12 + [0, 4, 7, 11][inBar / 2], t, stepDur * 1.8, 'triangle', tr.bassVol);
+        } else if (inBar === 0 || inBar === 4) {
+          bgmNote(chord[0] - 12, t, stepDur * 3.4, 'triangle', tr.bassVol);
+          if (inBar === 4) bgmNote(chord[0] - 5, t + stepDur * 2, stepDur * 1.8, 'triangle', tr.bassVol * 0.7);
+        }
+        if (tr.arpVol > 0) {
+          const arpNote = chord[step % chord.length] + 24;
+          bgmNote(arpNote, t, tr.short ? 0.16 : stepDur * 1.6, tr.wave, tr.arpVol, tr.lp);
+        }
+        const mel = tr.melody[step % 32];
+        if (mel) bgmNote(mel, t, tr.short ? 0.22 : stepDur * 3.2, tr.wave, tr.melVol, tr.lp);
+        if (tr.hatVol > 0 && step % 2 === 1) bgmHat(t, tr.hatVol);
+        if (tr.kick && inBar % 4 === 0) bgmKick(t);
+      }
+      function startBgm() {
+        if (bgmPlaying || !save.musicOn || !save.soundOn || save.volumeLevel === 0 || save.musicLevel === 0) return;
+        ensureAudio();
+        if (!audioCtx || !ensureBgmGain()) return;
+        bgmGain.gain.setTargetAtTime(0.9 * (save.musicLevel / 100), audioCtx.currentTime, 0.1);
+        bgmStep = 0;
+        bgmNextTime = audioCtx.currentTime + 0.08;
+        bgmPlaying = true;
+        bgmTimer = setInterval(() => {
+          if (!audioCtx) return;
+          const tr = BGM_TRACKS[save.musicTrack] || BGM_TRACKS[0];
+          const stepDur = 60 / tr.bpm / 2;
+          while (bgmNextTime < audioCtx.currentTime + 0.28) {
+            scheduleBgmStep(bgmStep, bgmNextTime);
+            bgmNextTime += stepDur;
+            bgmStep = (bgmStep + 1) % 32;
+          }
+        }, 90);
+      }
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        bgmPlaying = false;
+        if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+      }
+      function syncBgm() {
+        if (save.musicOn && save.soundOn && save.volumeLevel > 0 && save.musicLevel > 0 && !document.hidden) startBgm();
+        else stopBgm();
+      }
+      function setBgmTrack(idx, announce) {
+        save.musicTrack = ((idx % BGM_TRACKS.length) + BGM_TRACKS.length) % BGM_TRACKS.length;
+        save.musicOn = true;
+        persistSave();
+        stopBgm();
+        ensureAudio();
+        startBgm();
+        if (announce && typeof showToast === 'function') showToast('🎵 ' + t('bgm_' + save.musicTrack));
+        updateHUD();
+      }
+      // 首次手勢後啟動 BGM（複用 iOS 音頻解鎖）
+      ['pointerdown', 'touchend'].forEach((ev) => {
+        document.addEventListener(ev, () => { ensureAudio(); syncBgm(); }, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => { syncBgm(); });
+
+      // ============================================================
       // 6. DOM 參照、主畫布幾何（45° 斜俯拍透視）與狀態管理
       // ============================================================
       const $ = (id) => document.getElementById(id);
@@ -2341,6 +2540,18 @@
         hintToggleLabel: $('hintToggleLabel'),
         hintToggle: $('hintToggle'),
         hintToggleVal: $('hintToggleVal'),
+        musicBtn: $('musicBtn'),
+        hubMusicBtn: $('hubMusicBtn'),
+        musicLabel: $('musicLabel'),
+        musicToggle: $('musicToggle'),
+        musicToggleVal: $('musicToggleVal'),
+        bgmPrevBtn: $('bgmPrevBtn'),
+        bgmNextBtn: $('bgmNextBtn'),
+        bgmTrackName: $('bgmTrackName'),
+        bgmList: $('bgmList'),
+        musicVolLabel: $('musicVolLabel'),
+        musicSlider: $('musicSlider'),
+        musicVal: $('musicVal'),
         hapticNote: $('hapticNote'),
         hapticLayer: $('hapticLayer'),
         homeBtn: $('homeBtn'),
@@ -4784,6 +4995,27 @@
         dom.hintToggle.checked = save.hintOn;
         dom.hintToggleVal.textContent = save.hintOn ? t('onLabel') : t('offLabel');
         dom.hapticNote.textContent = t('hapticNote');
+        dom.musicBtn.classList.toggle('muted', !save.musicOn);
+        dom.hubMusicBtn.textContent = '🎵 ' + t('bgm_' + save.musicTrack) + ' ⏭';
+        dom.musicLabel.textContent = t('musicLabel');
+        dom.musicToggle.checked = save.musicOn;
+        dom.musicToggleVal.textContent = save.musicOn ? t('onLabel') : t('offLabel');
+        dom.bgmTrackName.textContent = '🎵 ' + t('bgm_' + save.musicTrack);
+        dom.musicVolLabel.textContent = t('musicVolLabel');
+        if (document.activeElement !== dom.musicSlider) dom.musicSlider.value = save.musicLevel;
+        dom.musicVal.textContent = `${save.musicLevel}%`;
+        const bgmKey = save.lang + ':' + save.musicTrack;
+        if (dom.bgmList.dataset.key !== bgmKey) {
+          dom.bgmList.dataset.key = bgmKey;
+          dom.bgmList.innerHTML = '';
+          BGM_TRACKS.forEach((_, i) => {
+            const chip = document.createElement('button');
+            chip.className = 'bgm-chip' + (i === save.musicTrack ? ' active' : '');
+            chip.textContent = (i === save.musicTrack ? '▶ ' : '') + t('bgm_' + i);
+            chip.onclick = () => setBgmTrack(i, true);
+            dom.bgmList.appendChild(chip);
+          });
+        }
         syncHapticSwitches();
         dom.nextStepBtn.textContent = t('nextStepBtn');
         dom.nextStepBtn.classList.toggle('show', !!state.stepReady && state.mode !== 'sandbox');
@@ -4967,6 +5199,7 @@
       dom.soundBtn.onclick = () => {
         save.soundOn = !save.soundOn; persistSave();
         if (save.soundOn) { ensureAudio(); applyVolume(); } else { applyVolume(); updateToolAudio(false, state.tool, 0, 0); }
+        syncBgm();
         updateHUD();
       };
       dom.vibeBtn.onclick = () => {
@@ -5006,10 +5239,31 @@
         dom.soundBtn.textContent = (!save.soundOn || save.volumeLevel === 0) ? '🔇' : '🔊';
         dom.soundBtn.classList.toggle('muted', !save.soundOn || save.volumeLevel === 0);
       });
-      dom.volumeSlider.addEventListener('change', () => { persistSave(); if (save.volumeLevel > 0) playClick(); updateHUD(); });
+      dom.volumeSlider.addEventListener('change', () => { persistSave(); if (save.volumeLevel > 0) playClick(); syncBgm(); updateHUD(); });
       // 殘留提示（黃格子）開關
       dom.hintToggle.addEventListener('change', () => {
         save.hintOn = dom.hintToggle.checked; persistSave(); playClick(); updateHUD();
+      });
+      // BGM 歌單控制：頂欄/主頁 🎵 切下一首，設置面板開關/上下首/點選/音量
+      dom.musicBtn.onclick = () => setBgmTrack(save.musicTrack + 1, true);
+      dom.hubMusicBtn.onclick = () => setBgmTrack(save.musicTrack + 1, true);
+      dom.bgmNextBtn.onclick = () => setBgmTrack(save.musicTrack + 1, true);
+      dom.bgmPrevBtn.onclick = () => setBgmTrack(save.musicTrack - 1, true);
+      dom.musicToggle.addEventListener('change', () => {
+        save.musicOn = dom.musicToggle.checked; persistSave();
+        ensureAudio(); syncBgm(); updateHUD();
+      });
+      dom.musicSlider.addEventListener('input', () => {
+        save.musicLevel = Math.min(100, Math.max(0, Math.round(Number(dom.musicSlider.value) || 0)));
+        if (save.musicLevel > 0) save.musicOn = true;
+        dom.musicVal.textContent = `${save.musicLevel}%`;
+        ensureAudio();
+        if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(0.9 * (save.musicLevel / 100), audioCtx.currentTime, 0.03);
+        persistSave(); syncBgm();
+      });
+      dom.musicSlider.addEventListener('change', () => { persistSave(); updateHUD(); });
+      ['pointerdown', 'pointermove', 'touchstart', 'touchmove'].forEach((ev) => {
+        dom.musicSlider.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
       });
       // iOS Taptic switch 覆蓋層已撤除：實測 iPhone 上覆蓋層攔截模式卡/按鈕 click
       // 且劫持地毯拖動（馬達震了但遊戲邏輯沒觸發，iPad 正常）。玩法優先於震感，
