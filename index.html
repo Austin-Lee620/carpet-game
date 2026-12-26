@@ -394,23 +394,9 @@
     .set-switch input:checked + .track { background: #35c759; }
     .set-switch input:checked + .track::after { left: 29px; }
     .set-note { font-size: 12px; font-weight: 700; color: #5a6672; line-height: 1.5; margin: 2px 2px 12px; text-align: left; }
-    /* iOS 真 Taptic：透明 switch 覆蓋層（手指真實點擊觸發馬達） */
-    button { position: relative; }
-    .haptic-layer {
-      position: absolute; inset: 0; z-index: 10; opacity: 0;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent; cursor: none; margin: 0;
-    }
-    .haptic-inner {
-      position: absolute; inset: 0; z-index: 5; opacity: 0;
-      touch-action: manipulation; user-select: none; -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent; cursor: pointer; margin: 0;
-    }
-    .haptic-switch {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      margin: 0; opacity: 0; cursor: inherit;
-    }
-    .haptic-off { pointer-events: none !important; }
+    /* iOS Taptic switch 覆蓋層已停用：原生 switch 在 iPhone Safari 會劫持觸控拖動，
+       導致地毯/按鈕點不動（iPad 無此問題）。玩法優先，覆蓋層一律不攔截事件。 */
+    .haptic-layer, .haptic-inner, .haptic-switch { display: none !important; pointer-events: none !important; }
 
     .soak-bar {
       flex: 1;
@@ -1187,7 +1173,6 @@
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="mainCanvas" width="720" height="720"></canvas>
         <canvas id="fxCanvas" width="720" height="720"></canvas>
-        <label class="haptic-layer" id="hapticLayer" aria-hidden="true"><input type="checkbox" switch class="haptic-switch" tabindex="-1"></label>
         <span class="tag-yellow blind-badge" id="blindCurtainBadge">🎁 ???</span>
         <div class="stage-toast" id="stageToast"></div>
         <div class="hint-bubble" id="hintBubble"></div>
@@ -1461,7 +1446,7 @@
           sumBase: '基礎工資', sumEgg: '彩蛋獎勵', sumCombo: '連擊與效率', sumTotal: '總收益',
           adDouble: '🎬 看廣告鑒定加碼 (x2~x3)', adClaimed: '✓ 已領取 +{n}',
           adCrit: '💎 鑒定暴擊 x{m}！額外 +{n}',
-          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', onLabel: '開', offLabel: '關', hapticNote: '📱 iPhone 真震動：手指按下地毯/按鈕時馬達會輕震一下（需在系統「設定→聲音與觸覺」開啟觸覺反饋）。拖動清洗時的連續震感由音效與畫面微震補足。',
+          nextBtn: '下一張地毯 →', homeBtn: '模式選單', shakeLabel: '📳 抖動強度', settingsTitle: '⚙️ 設置', settingsBtn: '⚙️ 設置（音量/抖動/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 殘留提示（黃格子）', onLabel: '開', offLabel: '關', hapticNote: '📱 震感說明：網頁版用音效+畫面微震做反饋（抖動強度可調）；iPhone 馬達真震需上小遊戲平台後開啟。',
           timedTitle: '60 秒時間到！', timedSub: '完成度 {pct}% · 評分 {rank}',
           timedRevive: '🎬 看廣告 +15s 衝刺', timedRetry: '重挑戰 60s',
           langTitle: '🌐 切換語言', langSub: '所有文字即時更新並本地記憶', close: '關閉',
@@ -1562,7 +1547,7 @@
           sumBase: '基础工资', sumEgg: '彩蛋奖励', sumCombo: '连击与效率', sumTotal: '总收益',
           adDouble: '🎬 看广告鉴定加码 (x2~x3)', adClaimed: '✓ 已领取 +{n}',
           adCrit: '💎 鉴定暴击 x{m}！额外 +{n}',
-          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', onLabel: '开', offLabel: '关', hapticNote: '📱 iPhone 真震动：手指按下地毯/按钮时马达会轻震一下（需在系统「设置→声音与触感」开启触感反馈）。拖动清洗时的连续震感由音效与画面微震补足。',
+          nextBtn: '下一张地毯 →', homeBtn: '模式菜单', shakeLabel: '📳 抖动强度', settingsTitle: '⚙️ 设置', settingsBtn: '⚙️ 设置（音量/抖动/提示）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残留提示（黄格子）', onLabel: '开', offLabel: '关', hapticNote: '📱 震感说明：网页版用音效+画面微震做反馈（抖动强度可调）；iPhone 马达真震需上小游戏平台后开启。',
           timedTitle: '60 秒时间到！', timedSub: '完成度 {pct}% · 评分 {rank}',
           timedRevive: '🎬 看广告 +15s 冲刺', timedRetry: '重挑战 60s',
           langTitle: '🌐 切换语言', langSub: '所有文字实时更新并本地记忆', close: '关闭',
@@ -1663,7 +1648,7 @@
           sumBase: 'Base Pay', sumEgg: 'Easter Egg', sumCombo: 'Combo & Skill', sumTotal: 'Total Earned',
           adDouble: '🎬 Ad Appraisal (x2–x3)', adClaimed: '✓ Claimed +{n}',
           adCrit: '💎 Crit x{m}! Bonus +{n}',
-          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', onLabel: 'On', offLabel: 'Off', hapticNote: '📱 iPhone haptics: the motor taps when your finger presses the rug/buttons (enable Haptics in Settings → Sounds & Haptics). Continuous drag feedback uses sound + screen shake.',
+          nextBtn: 'Next Rug →', homeBtn: 'Modes', shakeLabel: '📳 Shake', settingsTitle: '⚙️ Settings', settingsBtn: '⚙️ Settings (Sound/Shake/Hints)', volumeLabel: '🔊 Volume', hintToggleLabel: '💡 Residue hints (yellow)', onLabel: 'On', offLabel: 'Off', hapticNote: '📱 Feedback: web version uses sound + screen shake (adjustable). Real iPhone motor haptics will come with the mini-game platform version.',
           timedTitle: "Time's Up!", timedSub: '{pct}% Clean · Rank {rank}',
           timedRevive: '🎬 Ad +15s Push', timedRetry: 'Retry 60s',
           langTitle: '🌐 Language', langSub: 'Instant switch & saved locally', close: 'Close',
@@ -1764,7 +1749,7 @@
           sumBase: '基本報酬', sumEgg: 'お宝ボーナス', sumCombo: 'コンボ効率', sumTotal: '合計報酬',
           adDouble: '🎬 広告で鑑定倍増 (2〜3倍)', adClaimed: '✓ 受取済 +{n}',
           adCrit: '💎 鑑定大当たり x{m}！+{n}',
-          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', onLabel: 'オン', offLabel: 'オフ', hapticNote: '📱 iPhone実振動：ラグ/ボタンを押すとモーターが軽く振動します（設定→サウンドと触覚で触覚をオン）。ドラッグ中の連続感は音と画面の揺れで補います。',
+          nextBtn: '次のラグ →', homeBtn: 'モード一覧', shakeLabel: '📳 揺れ強さ', settingsTitle: '⚙️ 設定', settingsBtn: '⚙️ 設定（音量/揺れ/ヒント）', volumeLabel: '🔊 音量', hintToggleLabel: '💡 残りヒント（黄色）', onLabel: 'オン', offLabel: 'オフ', hapticNote: '📱 フィードバック：Web版は音と画面の揺れ（調整可）で表現します。iPhoneの実振動はミニゲーム版で対応予定です。',
           timedTitle: '60秒終了！', timedSub: '{pct}% · 評価 {rank}',
           timedRevive: '🎬 広告 +15秒延長', timedRetry: 'もう一度60s',
           langTitle: '🌐 言語切替', langSub: '即時反映＆自動保存', close: '閉じる',
@@ -1865,7 +1850,7 @@
           sumBase: '기본 보상', sumEgg: '보물 보너스', sumCombo: '콤보 효율', sumTotal: '총 수익',
           adDouble: '🎬 광고 감정 배수 (2~3배)', adClaimed: '✓ 수령 +{n}',
           adCrit: '💎 대박 x{m}! 추가 +{n}',
-          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', onLabel: '켬', offLabel: '끔', hapticNote: '📱 iPhone 실제 진동: 러그/버튼을 누르면 모터가 가볍게 울립니다(설정→사운드 및 햅틱에서 햅틱 켜기). 드래그 중 연속감은 소리와 화면 흔들림으로 보완합니다.',
+          nextBtn: '다음 러그 →', homeBtn: '모드 선택', shakeLabel: '📳 흔들림', settingsTitle: '⚙️ 설정', settingsBtn: '⚙️ 설정 (소리/흔들림/힌트)', volumeLabel: '🔊 음량', hintToggleLabel: '💡 잔여 힌트 (노란 칸)', onLabel: '켬', offLabel: '끔', hapticNote: '📱 피드백: 웹 버전은 소리와 화면 흔들림(조절 가능)으로 표현합니다. iPhone 실제 진동은 미니게임 버전에서 지원 예정입니다.',
           timedTitle: '60초 종료!', timedSub: '{pct}% · 등급 {rank}',
           timedRevive: '🎬 광고 +15초 연장', timedRetry: '60초 재도전',
           langTitle: '🌐 언어 설정', langSub: '즉시 반영 & 자동 저장', close: '닫기',
@@ -4921,13 +4906,10 @@
       }
 
       dom.canvasWrap.addEventListener('pointerdown', (e) => {
-        const onHaptic = e.target && e.target.closest && e.target.closest('.haptic-layer');
-        if (!onHaptic) e.preventDefault();
+        e.preventDefault();
         ensureAudio();
         state.pointerDown = true;
-        // capture 綁在 switch 覆蓋層本身，保證鬆手 click 落在 switch 上觸發 iOS 真 Taptic；
-        // pointermove 仍冒泡到 canvasWrap，拖動清洗不受影響
-        try { (onHaptic ? e.target : dom.canvasWrap).setPointerCapture(e.pointerId); } catch (_) {}
+        try { dom.canvasWrap.setPointerCapture(e.pointerId); } catch (_) {}
         handlePointer(e, false);
       }, { passive: false });
 
@@ -5029,41 +5011,10 @@
       dom.hintToggle.addEventListener('change', () => {
         save.hintOn = dom.hintToggle.checked; persistSave(); playClick(); updateHUD();
       });
-      // iOS 真 Taptic：給所有按鈕內嵌透明 switch，手指真實點擊觸發馬達輕震
-      // （iOS 17.4+ <input type=checkbox switch>；程序化 click 已被蘋果封，必須真手指落在上面）
-      function syncHapticSwitches() {
-        const enabled = save.vibeOn && save.shakeLevel > 0;
-        document.querySelectorAll('.haptic-switch').forEach((inp) => { inp.disabled = !enabled; });
-        document.querySelectorAll('.haptic-layer, .haptic-inner').forEach((lb) => {
-          lb.classList.toggle('haptic-off', !enabled);
-        });
-      }
-      function injectHapticSwitches() {
-        document.querySelectorAll('button').forEach((btn) => {
-          if (btn.querySelector(':scope > .haptic-inner')) return;
-          const lb = document.createElement('label');
-          lb.className = 'haptic-inner';
-          lb.setAttribute('aria-hidden', 'true');
-          const inp = document.createElement('input');
-          inp.type = 'checkbox';
-          inp.setAttribute('switch', '');
-          inp.className = 'haptic-switch';
-          inp.tabIndex = -1;
-          // switch 的轉發 click 不能再冒泡到按鈕，避免 onclick 觸發兩次；不 preventDefault，保留 toggle+馬達
-          inp.addEventListener('click', (ev) => ev.stopPropagation());
-          lb.appendChild(inp);
-          btn.appendChild(lb);
-        });
-        syncHapticSwitches();
-      }
-      injectHapticSwitches();
-      // 動態生成的按鈕（模式卡/語言/皮膚/沙盒）與 textContent 重寫後自動補回
-      let hapticInjectQueued = false;
-      new MutationObserver(() => {
-        if (hapticInjectQueued) return;
-        hapticInjectQueued = true;
-        requestAnimationFrame(() => { hapticInjectQueued = false; injectHapticSwitches(); });
-      }).observe(document.body, { childList: true, subtree: true });
+      // iOS Taptic switch 覆蓋層已撤除：實測 iPhone 上覆蓋層攔截模式卡/按鈕 click
+      // 且劫持地毯拖動（馬達震了但遊戲邏輯沒觸發，iPad 正常）。玩法優先於震感，
+      // 真震待上小遊戲平台用正式接口；網頁版保留音效+可調畫面微震。
+      function syncHapticSwitches() {}
       dom.turboBtn.onclick = () => {
         if (state.turboTimer > 0) return;
         showRewardedAd('turbo', () => {
